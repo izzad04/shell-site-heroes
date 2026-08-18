@@ -315,6 +315,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
         <div class="sec-title">Total Marks — 100%</div>
         <div class="hint">Daily Scoring 20% + KPI 30% + Work GEM 30% + Quiz 20%.</div>
         <div class="legend"><div class="lg">Very Good <b>80–100%</b></div><div class="lg">Good <b>60–79.99%</b></div><div class="lg">Bad <b>Below 60%</b></div></div>
+        <div class="toolbar"><button class="btn-sm" onclick="downloadTotalCsv()">⬇ Download Excel/CSV</button><button class="btn-sm" onclick="printTotalReport()">🖨 Print / Save PDF</button></div>
         <div class="grid-wrap"><table class="grid" id="total-grid"></table></div>
       </div>
 
@@ -471,7 +472,7 @@ function openAdmin(){
   renderScoreGrid();
 }
 async function logoutEditor(){
-  await cloud.auth.signOut();unlocked=false;
+  flushAutoSave();await cloudSaveQueue;await cloud.auth.signOut();unlocked=false;
   document.getElementById('adm-panel').classList.add('hidden');document.getElementById('pw-wrap').classList.remove('hidden');
   document.getElementById('pw-inp').value='';document.getElementById('login-msg').textContent='Signed out successfully.';
   setCloudStatus('saved','Live view');
@@ -486,7 +487,7 @@ async function chkPw(){
   msg.textContent='';openAdmin();
 }
 function admTab(t){
-  if(t==='total')saveActiveMarksSilently();
+  flushAutoSave();
   aTab=t;
   ['scores','kpi','gem','quiz','total','people'].forEach(n=>{
     document.getElementById('at-'+n).classList.toggle('on',n===t);
@@ -499,6 +500,10 @@ function admTab(t){
   if(t==='total')renderTotalMarks();
   if(t==='people')renderPeople();
 }
+
+let autoSaveTimer=null;
+function scheduleAutoSave(){clearTimeout(autoSaveTimer);setCloudStatus('saving','Changes pending…');autoSaveTimer=setTimeout(()=>{autoSaveTimer=null;saveActiveMarksSilently()},650)}
+function flushAutoSave(){if(!autoSaveTimer)return;clearTimeout(autoSaveTimer);autoSaveTimer=null;saveActiveMarksSilently()}
 
 function saveActiveMarksSilently(){
   if(!unlocked)return;
@@ -551,7 +556,7 @@ function renderScoreGrid(){
       <td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>`;
       for(let w=3;w<=6;w++){
         const s=p.scores[w-1]||blankWeek();
-        for(let day=1;day<=4;day++)h+=`<td class="tick"><label><input type="checkbox" id="g-w${w}-d${day}-${p.id}" ${s['d'+day]?'checked':''} onchange="rowCalc(${p.id})"></label></td>`;
+        for(let day=1;day<=4;day++)h+=`<td class="tick"><label><input type="checkbox" id="g-w${w}-d${day}-${p.id}" ${s['d'+day]?'checked':''} onchange="rowCalc(${p.id});scheduleAutoSave()"></label></td>`;
         h+=`<td class="total" id="g-w${w}-pct-${p.id}">${fmtPct(dailyPercent(s))}%</td>`;
       }
       const total=[3,4,5,6].reduce((n,w)=>n+dailyPoints(p.scores[w-1]),0);
@@ -579,6 +584,7 @@ function rowCalc(id){
   document.getElementById('g-total-'+id).textContent=fmtPct(total*1.25)+'%';
 }
 function saveGrid(){
+  clearTimeout(autoSaveTimer);autoSaveTimer=null;
   const d=ld();
   d.participants.forEach(p=>{
     if(document.getElementById('g-w3-d1-'+p.id))for(let w=3;w<=6;w++)p.scores[w-1]=readDailyWeek(p.id,w,p.scores[w-1]);
@@ -626,9 +632,9 @@ function renderKpiGrid(){
       h+=`<tr class="grid-row">
       <td class="id-col">${esc(p.pid)||'—'}</td>
       <td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>
-      <td class="kpi-name"><input type="text" id="k-title-${p.id}" value="${esc(k.title)}" placeholder="e.g. Sell 100 water bottles"></td>
-      <td class="numcell"><input type="number" min="0" id="k-target-${p.id}" value="${k.target||''}" placeholder="100" oninput="kpiCalc(${p.id})"></td>
-      <td class="numcell"><input type="number" min="0" id="k-actual-${p.id}" value="${k.actual||''}" placeholder="0" oninput="kpiCalc(${p.id})"></td>
+      <td class="kpi-name"><input type="text" id="k-title-${p.id}" value="${esc(k.title)}" placeholder="e.g. Sell 100 water bottles" oninput="scheduleAutoSave()"></td>
+      <td class="numcell"><input type="number" min="0" id="k-target-${p.id}" value="${k.target||''}" placeholder="100" oninput="kpiCalc(${p.id});scheduleAutoSave()"></td>
+      <td class="numcell"><input type="number" min="0" id="k-actual-${p.id}" value="${k.actual||''}" placeholder="0" oninput="kpiCalc(${p.id});scheduleAutoSave()"></td>
       <td id="k-status-${p.id}"><span class="pill ${status.cls}">${status.label}</span></td>
       <td class="total" id="k-percent-${p.id}">${fmtPct(monthlyKpiPercent(k))}%</td></tr>`;
     });
@@ -650,6 +656,7 @@ function kpiCalc(id){
   document.getElementById('k-status-'+id).innerHTML=`<span class="pill ${status.cls}">${status.label}</span>`;
 }
 function saveKpiGrid(){
+  clearTimeout(autoSaveTimer);autoSaveTimer=null;
   const d=ld();
   d.participants.forEach(p=>{if(document.getElementById('k-title-'+p.id))p.monthlyKpi=readMonthlyKpi(p.id)});
   sv(d);toast('Monthly KPIs saved');renderAll();renderKpiGrid();
@@ -685,8 +692,10 @@ function directMarkCalc(type,id){
   const cfg=markConfig(type),input=document.getElementById(`${type}-mark-${id}`),value=clampMark(input?.value,cfg.max);
   if(input&&input.value!==''&&Number(input.value)!==value)input.value=value;
   document.getElementById(`${type}-percent-${id}`).textContent=fmtPct(value)+'%';
+  scheduleAutoSave();
 }
 function saveDirectMarks(type){
+  clearTimeout(autoSaveTimer);autoSaveTimer=null;
   const d=ld(),cfg=markConfig(type);
   d.participants.forEach(p=>{const input=document.getElementById(`${type}-mark-${p.id}`);if(input)p[cfg.field]=clampMark(input.value,cfg.max)});
   sv(d);toast(`${cfg.label} marks saved`);renderAll();renderDirectMarks(type);
@@ -713,6 +722,22 @@ function renderTotalMarks(){
     });
   });
   grid.innerHTML=h+'</tbody>';
+}
+function totalReportRows(){
+  return ranked().map(p=>{const daily=dailyTotalPercent(p),kpi=monthlyKpiPercent(p.monthlyKpi),gem=clampMark(p.workGemMark,30),quiz=clampMark(p.quizMark,20),total=participantTotalMarks(p);return{pid:p.pid||'',name:capName(p.name),station:p.station||'',daily,kpi,gem,quiz,total,result:totalResult(total).label}});
+}
+function csvCell(value){let s=String(value??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
+function downloadTotalCsv(){
+  const rows=totalReportRows(),header=['Participant ID','Participant Name','Station','Daily /20%','KPI /30%','Work GEM /30%','Quiz /20%','Total /100%','Result'];
+  const csv=[header,...rows.map(r=>[r.pid,r.name,r.station,fmtPct(r.daily),fmtPct(r.kpi),fmtPct(r.gem),fmtPct(r.quiz),fmtPct(r.total),r.result])].map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`site-heroes-total-marks-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Excel/CSV report downloaded');
+}
+function printTotalReport(){
+  const rows=totalReportRows(),win=window.open('','_blank');if(!win){alert('Please allow pop-ups to print the report.');return}
+  const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.pid)}</td><td>${esc(r.name)}</td><td>${esc(r.station)}</td><td>${fmtPct(r.daily)}%</td><td>${fmtPct(r.kpi)}%</td><td>${fmtPct(r.gem)}%</td><td>${fmtPct(r.quiz)}%</td><td><b>${fmtPct(r.total)}%</b></td><td>${r.result}</td></tr>`).join('');
+  win.document.write(`<!doctype html><html><head><title>Site Heroes Total Marks</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin-bottom:4px}p{font-size:12px;color:#666}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:center}th{background:#eee}td:nth-child(3),td:nth-child(4){text-align:left}@media print{body{margin:10mm}}</style></head><body><h1>Shell Site Heroes — Total Marks</h1><p>Daily 20% + KPI 30% + Work GEM 30% + Quiz 20% = 100%</p><table><thead><tr><th>#</th><th>ID</th><th>Participant Name</th><th>Station</th><th>Daily</th><th>KPI</th><th>Work GEM</th><th>Quiz</th><th>Total</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></body></html>`);
+  win.document.close();setTimeout(()=>{win.focus();win.print()},300);
 }
 
 /* ----- PEOPLE ----- */
@@ -938,6 +963,7 @@ function nav(v){
 }
 renderAll();
 initCloud();
+window.addEventListener('beforeunload',flushAutoSave);
 </script>
 </body>
 </html>
