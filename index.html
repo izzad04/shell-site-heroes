@@ -86,9 +86,9 @@ table.grid th,table.grid td{border-bottom:1px solid var(--border);border-right:1
 table.grid thead th{background:var(--soft);position:sticky;top:0;z-index:20;font-size:10px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.3px;padding:8px 6px;line-height:1.25}
 table.grid thead th .maxv{display:block;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px}
 table.grid thead tr.grp th{background:#EEF1F5;font-size:10px;letter-spacing:.6px;padding:6px;color:var(--ink)}
-.id-col{position:sticky;left:0;z-index:16;background:#fff;text-align:center;padding:8px 4px;min-width:56px;width:56px;max-width:56px;white-space:nowrap;font-size:11px;font-weight:800;color:var(--muted)}
-th.name-col,td.name-col{position:sticky;left:56px;z-index:15;background:#fff;text-align:left;padding:9px 18px 9px 24px;width:280px;min-width:280px;max-width:280px;white-space:normal;overflow:hidden}
-thead th.id-col,thead th.name-col{z-index:30;background:var(--soft)}
+table.grid th.id-col,table.grid td.id-col{position:sticky;left:0;z-index:16;background:#fff;text-align:center;padding:8px 4px;min-width:56px;width:56px;max-width:56px;white-space:nowrap;font-size:11px;font-weight:800;color:var(--muted)}
+table.grid th.name-col,table.grid td.name-col{position:sticky;left:56px;z-index:15;background:#fff;text-align:left;padding:9px 18px 9px 24px;width:280px;min-width:280px;max-width:280px;white-space:normal;overflow:hidden}
+table.grid thead th.id-col,table.grid thead th.name-col{z-index:30;background:var(--soft);text-align:center;padding-left:8px;padding-right:8px}
 td.name-col .nm{font-size:13px;font-weight:800;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:break-word;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 tr.station-row td{background:#FFF5F5;position:sticky;left:0;text-align:left;padding:8px 10px;font-size:11px;font-weight:900;color:var(--red);letter-spacing:.6px;text-transform:uppercase}
 tr.grid-row:hover td{background:#FAFBFC}
@@ -189,7 +189,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
 @media(max-width:600px){
   .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}
   .adm-tab{flex-basis:33.333%;font-size:11px}.sec{padding:10px}
-  th.name-col,td.name-col{width:220px;min-width:220px;max-width:220px;padding-left:18px}
+  table.grid th.name-col,table.grid td.name-col{width:220px;min-width:220px;max-width:220px;padding-left:18px}
   #total-grid th.name-col,#total-grid td.name-col{width:280px;min-width:280px;max-width:280px}
   .rank-tools input,.rank-tools select{min-width:100%}
 }
