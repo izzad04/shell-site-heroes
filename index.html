@@ -17,6 +17,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .badge{width:40px;height:40px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:var(--red);flex-shrink:0}
 .hdr h1{font-size:24px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4);position:relative}
 .hdr-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.95);position:relative;margin-bottom:8px}
+.sync-status{display:inline-flex;align-items:center;gap:6px;position:relative;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:10px;font-weight:700}
+.sync-status::before{content:'';width:7px;height:7px;border-radius:50%;background:#FBBF24}
+.sync-status.saved::before{background:#4ADE80}.sync-status.saving::before{background:#FBBF24}.sync-status.error::before{background:#F87171}
 
 /* STATS */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-bottom:1px solid var(--border)}
@@ -45,7 +48,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .pn{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p1 .pn{font-size:13px}
 .ps{font-size:10px;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psc{font-size:21px;font-weight:900;margin:1px 0}.p1 .psc{font-size:26px;color:#8A6D00}.p2 .psc{color:#4B5563}.p3 .psc{color:#8B4A1F}
-.ptl{font-size:9px;margin-bottom:4px;font-weight:700}
 .pb{margin-top:5px;border-radius:6px 6px 0 0;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
 .p1 .pb{background:linear-gradient(180deg,#F2C230,#D4A017);height:54px;font-size:25px;color:#3A2E00}
 .p2 .pb{background:linear-gradient(180deg,#D5DAE1,#AFB6C0);color:#2B313A}
@@ -58,7 +60,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .rav{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;overflow:hidden}
 .rav img{width:100%;height:100%;object-fit:cover}
 .rinfo{flex:1;min-width:0}.rname{font-size:15px;font-weight:800}.rmeta{font-size:11px;color:var(--muted)}
-.rright{text-align:right}.rscore{font-size:21px;font-weight:900;color:var(--red);line-height:1}.rtier{font-size:10px;margin-top:2px;font-weight:700}
+.rright{text-align:right}.rscore{font-size:21px;font-weight:900;color:var(--red);line-height:1}
 .tc{color:#8A6D00}.ts{color:#1B7F3B}.td{color:#B25E00}.tr{color:#C0272D}
 
 /* TIERS */
@@ -66,13 +68,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-he
 .tcard{background:#fff;border-radius:10px;padding:10px 12px;border:1px solid var(--border);border-left:4px solid;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .tcard.ch{border-left-color:#D4A017}.tcard.st{border-left-color:#1B7F3B}.tcard.dv{border-left-color:#E07B00}.tcard.sr{border-left-color:#C0272D}
 .trr{font-size:17px;font-weight:900}.trn{font-size:11px;font-weight:800;margin:1px 0}.trd{font-size:10px;color:var(--muted)}
-
-/* WEEKS */
-.wg{display:flex;gap:6px;justify-content:center}
-.wd{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.wd.done{background:var(--red);color:#fff}
-.wd.cur{background:var(--yellow);color:#1A1A1A;box-shadow:0 0 0 3px rgba(251,206,7,.35)}
-.wd.todo{background:var(--soft);color:var(--muted);border:1px solid var(--border)}
 
 /* PROGRESS TABLE */
 .ptab{width:100%;border-collapse:collapse;font-size:12px}
@@ -188,6 +183,16 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
 .hidden{display:none}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:24px}
 .hint{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.rank-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rank-tools input,.rank-tools select{flex:1;min-width:180px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:#fff;font-family:inherit;color:var(--ink)}
+.editor-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:12px;border:1px solid var(--border);border-radius:9px;background:var(--soft);font-size:11px;color:var(--muted)}
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}
+  .adm-tab{flex-basis:33.333%;font-size:11px}.sec{padding:10px}
+  th.name-col,td.name-col{width:220px;min-width:220px;max-width:220px;padding-left:18px}
+  #total-grid th.name-col,#total-grid td.name-col{width:280px;min-width:280px;max-width:280px}
+  .rank-tools input,.rank-tools select{min-width:100%}
+}
 </style>
 </head>
 <body>
@@ -195,6 +200,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
 <div class="hdr">
   <div class="hdr-logo"><div class="badge">⬡</div><h1>SITE HEROES</h1></div>
   <div class="hdr-sub">Shell Six-Week Leaderboard</div>
+  <div class="sync-status saving" id="cloud-status">Connecting…</div>
 </div>
 
 <div class="stats">
@@ -212,16 +218,9 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
 <!-- RANKINGS -->
 <div class="view on" id="v-rankings">
   <div class="sec"><div class="sec-title">Top 3 Site Heroes</div><div class="podium" id="podium"></div></div>
-  <div class="sec" style="padding-top:0"><div class="sec-title">Full Rankings</div><div class="rl" id="rank-list"></div></div>
-  <div class="sec"><div class="sec-title">Performance Tiers</div>
-    <div class="tg">
-      <div class="tcard ch"><div class="trr tc">85–100</div><div class="trn tc">Site Hero Champion</div><div class="trd">Top recognition</div></div>
-      <div class="tcard st"><div class="trr ts">70–84</div><div class="trn ts">Strong Performer</div><div class="trd">Excellent result</div></div>
-      <div class="tcard dv"><div class="trr td">55–69</div><div class="trn td">Developing Hero</div><div class="trd">Keep improving</div></div>
-      <div class="tcard sr"><div class="trr tr">Below 55</div><div class="trn tr">Support Required</div><div class="trd">Coaching plan</div></div>
-    </div>
-  </div>
-  <div class="sec"><div class="sec-title">Programme Progress</div><div class="wg" id="wg"></div></div>
+  <div class="sec" style="padding-top:0"><div class="sec-title">Full Rankings</div>
+    <div class="rank-tools"><input type="text" id="rank-search" placeholder="Search participant, ID, or station" oninput="filterRankings()"><select id="rank-station" onchange="filterRankings()"><option value="">All stations</option></select></div>
+    <div class="rl" id="rank-list"></div></div>
   <div class="lu" id="lu"></div>
 </div>
 
@@ -239,6 +238,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
   </div>
   <div id="adm-panel" class="hidden">
     <div class="sec">
+      <div class="editor-bar"><span>Signed in: <b id="editor-email">—</b></span><button class="btn-sm danger" onclick="logoutEditor()">Log out</button></div>
       <div class="adm-tabs">
         <button class="adm-tab on" onclick="admTab('scores')" id="at-scores">📊 Scoring</button>
         <button class="adm-tab" onclick="admTab('kpi')" id="at-kpi">🎯 KPI</button>
@@ -326,6 +326,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
           <button class="btn-sm" onclick="showBulkPartForm()">+ Bulk Add Participants</button>
           <button class="btn-sm" onclick="saveOnline()">☁ Save Online</button>
           <button class="btn-sm" onclick="saveBackup()">💾 Save Backup</button>
+          <button class="btn-sm" onclick="restoreBackup()">↩ Restore Backup</button>
         </div>
         <div id="form-wrap"></div>
         <div id="people-list"></div>
@@ -359,17 +360,20 @@ function ld(){
   return{week:1,stations:[],participants:[],updatedAt:null};
 }
 let cloudSaveQueue=Promise.resolve();
+function setCloudStatus(state,text){const el=document.getElementById('cloud-status');if(!el)return;el.className='sync-status '+state;el.textContent=text}
 function sv(d){
   d.updatedAt=new Date().toISOString();
   localStorage.setItem(KEY,JSON.stringify(d));
   const snapshot=JSON.parse(JSON.stringify(d));
-  cloudSaveQueue=cloudSaveQueue.then(()=>pushCloudData(snapshot)).catch(e=>console.error('Cloud save failed',e));
+  setCloudStatus('saving','Saving…');
+  cloudSaveQueue=cloudSaveQueue.then(()=>pushCloudData(snapshot)).catch(e=>{setCloudStatus('error','Save failed');console.error('Cloud save failed',e)});
 }
 async function pushCloudData(d){
   const {data:{session}}=await cloud.auth.getSession();
-  if(!session)return;
+  if(!session){setCloudStatus('saved','Live view');return;}
   const {error}=await cloud.from('leaderboard_state').upsert({id:1,data:d,updated_at:new Date().toISOString(),updated_by:session.user.id});
   if(error)throw error;
+  setCloudStatus('saved','Saved online');
 }
 function applyCloudData(d){
   if(!d||typeof d!=='object')return;
@@ -385,10 +389,11 @@ function applyCloudData(d){
 }
 async function initCloud(){
   const {data,error}=await cloud.from('leaderboard_state').select('data').eq('id',1).maybeSingle();
-  if(!error&&data?.data)applyCloudData(data.data);
+  if(error)setCloudStatus('error','Connection error');
+  else{if(data?.data)applyCloudData(data.data);setCloudStatus('saved','Live data');}
   cloud.channel('leaderboard-live').on('postgres_changes',{event:'*',schema:'public',table:'leaderboard_state',filter:'id=eq.1'},payload=>{
-    if(payload.new?.data)applyCloudData(payload.new.data);
-  }).subscribe();
+    if(payload.new?.data){applyCloudData(payload.new.data);setCloudStatus('saved','Updated live');}
+  }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setCloudStatus('error','Live sync error')});
   const {data:{session}}=await cloud.auth.getSession();
   if(session)openAdmin();
 }
@@ -413,13 +418,6 @@ function cWeek(s,k){
 function overall(p){
   return Math.round(participantTotalMarks(p));
 }
-function tier(v){
-  if(v>=85)return{l:'Site Hero Champion',c:'tc',p:'ch'};
-  if(v>=70)return{l:'Strong Performer',c:'ts',p:'st'};
-  if(v>=55)return{l:'Developing Hero',c:'td',p:'dv'};
-  if(v>0)return{l:'Support Required',c:'tr',p:'sr'};
-  return{l:'Not Started',c:'',p:'ns'};
-}
 function ini(n){return(n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
 function avh(p){return p.photo?`<img src="${p.photo}" alt="">`:ini(p.name)}
 function ranked(){return[...ld().participants].map(p=>({...p,ov:overall(p)})).sort((a,b)=>b.ov-a.ov)}
@@ -427,6 +425,7 @@ function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace
 function capName(t){return(t||'').trim().toUpperCase()}
 
 /* ---------- PUBLIC RENDER ---------- */
+let rankQuery='',rankStation='';
 function renderAll(){
   const d=ld(),list=ranked();
   const sc=list.map(p=>p.ov).filter(v=>v>0);
@@ -437,28 +436,29 @@ function renderAll(){
 
   const ord=['p1','p2','p3'],cr=['👑','🥈','🥉'];
   document.getElementById('podium').innerHTML=list.slice(0,3).map((p,i)=>{
-    const t=tier(p.ov);
     return`<div class="pi ${ord[i]}"><span class="cr">${cr[i]}</span><div class="av">${avh(p)}</div>
     <div class="pn">${esc(capName(p.name))||'—'}</div><div class="ps">${esc(p.station)||''}</div>
-    <div class="psc">${p.ov}</div><div class="ptl ${t.c}">${t.l}</div><div class="pb">${i+1}</div></div>`;
+    <div class="psc">${p.ov}</div><div class="pb">${i+1}</div></div>`;
   }).join('')||'<div class="empty" style="width:100%">No participants yet — add them in Admin › People</div>';
 
-  document.getElementById('rank-list').innerHTML=list.slice(3).map((p,i)=>{
-    const t=tier(p.ov);
-    return`<div class="ri"><div class="rn">${i+4}</div><div class="rav">${avh(p)}</div>
+  const stations=[...new Set([...d.stations,...list.map(p=>p.station).filter(Boolean)])].sort();
+  const stationSelect=document.getElementById('rank-station');
+  stationSelect.innerHTML='<option value="">All stations</option>'+stations.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  stationSelect.value=rankStation;
+  const visible=list.filter(p=>(!rankStation||p.station===rankStation)&&(!rankQuery||[p.name,p.pid,p.station].some(v=>(v||'').toLowerCase().includes(rankQuery))));
+  document.getElementById('rank-list').innerHTML=visible.map(p=>{
+    const position=list.indexOf(p)+1;
+    return`<div class="ri"><div class="rn">${position}</div><div class="rav">${avh(p)}</div>
     <div class="rinfo"><div class="rname">${esc(capName(p.name))||'—'}</div>
     <div class="rmeta">${[esc(p.pid),esc(p.station)].filter(Boolean).join(' · ')}</div></div>
-    <div class="rright"><div class="rscore">${p.ov}</div><div class="rtier ${t.c}">${t.l}</div></div></div>`;
-  }).join('');
-
-  document.getElementById('wg').innerHTML=Array.from({length:6},(_,i)=>{
-    const w=i+1,c=w<d.week?'done':w===d.week?'cur':'todo';
-    return`<div class="wd ${c}">W${w}</div>`;}).join('');
+    <div class="rright"><div class="rscore">${p.ov}</div></div></div>`;
+  }).join('')||'<div class="empty">No matching participants</div>';
 
   if(d.updatedAt){const t=new Date(d.updatedAt);
     document.getElementById('lu').textContent='Updated: '+t.toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
 
 }
+function filterRankings(){rankQuery=document.getElementById('rank-search').value.trim().toLowerCase();rankStation=document.getElementById('rank-station').value;renderAll()}
 
 /* ---------- ADMIN ---------- */
 let unlocked=false,aWk=1,kWk=1,aTab='scores';
@@ -467,7 +467,14 @@ function openAdmin(){
   unlocked=true;
   document.getElementById('pw-wrap').classList.add('hidden');
   document.getElementById('adm-panel').classList.remove('hidden');
+  cloud.auth.getUser().then(({data})=>{document.getElementById('editor-email').textContent=data.user?.email||'Editor'});
   renderScoreGrid();
+}
+async function logoutEditor(){
+  await cloud.auth.signOut();unlocked=false;
+  document.getElementById('adm-panel').classList.add('hidden');document.getElementById('pw-wrap').classList.remove('hidden');
+  document.getElementById('pw-inp').value='';document.getElementById('login-msg').textContent='Signed out successfully.';
+  setCloudStatus('saved','Live view');
 }
 async function chkPw(){
   const email=document.getElementById('email-inp').value.trim(),password=document.getElementById('pw-inp').value;
@@ -676,6 +683,7 @@ function renderDirectMarks(type){
 }
 function directMarkCalc(type,id){
   const cfg=markConfig(type),input=document.getElementById(`${type}-mark-${id}`),value=clampMark(input?.value,cfg.max);
+  if(input&&input.value!==''&&Number(input.value)!==value)input.value=value;
   document.getElementById(`${type}-percent-${id}`).textContent=fmtPct(value)+'%';
 }
 function saveDirectMarks(type){
@@ -796,7 +804,7 @@ function showStationForm(){
 }
 function addStation(){
   const n=document.getElementById('ns-name')?.value?.trim();if(!n)return;
-  const d=ld();if(!d.stations.includes(n))d.stations.push(n);
+  const d=ld();if(d.stations.some(s=>s.toLowerCase()===n.toLowerCase())){toast('Station already exists');return}d.stations.push(n);
   sv(d);closeForm();toast('Station added');renderAll();renderPeople();
 }
 function delStation(name){
@@ -827,10 +835,12 @@ function showPartForm(){
 function addPart(){
   const n=capName(document.getElementById('np-name')?.value);if(!n)return;
   const d=ld();
+  const station=document.getElementById('np-station')?.value||'';
+  if(d.participants.some(p=>capName(p.name)===n&&(p.station||'')===station)){toast('Participant already exists at this station');return}
   const id=d.participants.reduce((m,p)=>Math.max(m,p.id),0)+1,pid=nextParticipantPid(d);
   d.participants.push({id,name:n,
     pid,
-    station:document.getElementById('np-station')?.value||'',
+    station,
     coach:document.getElementById('np-coach')?.value?.trim()||'',
     photo:'',scores:blankWeeks(),kpis:blankKpis()});
   sv(d);closeForm();toast(`Participant added as ${pid}`);renderAll();renderPeople();
@@ -848,6 +858,7 @@ function showBulkPartForm(){
 function addBulkParts(){
   const raw=document.getElementById('bulk-parts')?.value?.trim();if(!raw)return;
   const d=ld(),existingIds=new Set(d.participants.map(p=>(p.pid||'').trim().toLowerCase()).filter(Boolean));
+  const existingPeople=new Set(d.participants.map(p=>capName(p.name)+'|'+(p.station||'').toLowerCase()));
   let nextId=d.participants.reduce((m,p)=>Math.max(m,p.id),0)+1,added=0,skipped=0;
   raw.split(/\r?\n/).forEach((line,row)=>{
     if(!line.trim())return;
@@ -857,9 +868,11 @@ function addBulkParts(){
     const suppliedId=/^[A-Za-z]+\d+$/.test(cols[0])&&cols.length>1;
     const pid=suppliedId?cols[0].toUpperCase():nextParticipantPid(d,existingIds);
     const name=capName(suppliedId?cols[1]:cols[0]),station=(suppliedId?cols[2]:cols[1])||'',coach=(suppliedId?cols[3]:cols[2])||'';
-    if(!name||existingIds.has(pid.toLowerCase())){skipped++;return;}
+    const personKey=name+'|'+station.toLowerCase();
+    if(!name||existingIds.has(pid.toLowerCase())||existingPeople.has(personKey)){skipped++;return;}
     d.participants.push({id:nextId++,name,pid,station,coach,photo:'',scores:blankWeeks(),kpis:blankKpis()});
     if(pid)existingIds.add(pid.toLowerCase());
+    existingPeople.add(personKey);
     if(station&&!d.stations.includes(station))d.stations.push(station);
     added++;
   });
@@ -878,11 +891,25 @@ function saveBackup(){
   a.href=url;a.download=`site-heroes-backup-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup saved');
 }
+function restoreBackup(){
+  let input=document.getElementById('restore-file');
+  if(!input){input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.id='restore-file';input.className='hidden';document.getElementById('fpool').appendChild(input);
+    input.onchange=()=>{const file=input.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{
+      try{const d=JSON.parse(reader.result);if(!d||!Array.isArray(d.stations)||!Array.isArray(d.participants))throw new Error('Invalid backup format');
+        if(!confirm(`Restore this backup? Current data will be replaced with ${d.participants.length} participant(s).`))return;
+        sv(d);renderAll();renderPeople();toast('Backup restored and saved');
+      }catch(e){alert('Cannot restore backup: '+e.message)}finally{input.value=''}
+    };reader.readAsText(file)};
+  }
+  input.click();
+}
 function saveP(id){
   const d=ld(),p=d.participants.find(x=>x.id===id);if(!p)return;
-  p.name=capName(document.getElementById('e-n-'+id)?.value)||p.name;
-  p.pid=document.getElementById('e-i-'+id)?.value?.trim()||'';
-  p.station=document.getElementById('e-s-'+id)?.value||'';
+  const name=capName(document.getElementById('e-n-'+id)?.value),pid=document.getElementById('e-i-'+id)?.value?.trim().toUpperCase()||'',station=document.getElementById('e-s-'+id)?.value||'';
+  if(!name){toast('Participant name is required');return}
+  if(pid&&d.participants.some(x=>x.id!==id&&(x.pid||'').toLowerCase()===pid.toLowerCase())){toast('Participant ID already exists');return}
+  if(d.participants.some(x=>x.id!==id&&capName(x.name)===name&&(x.station||'')===station)){toast('Participant already exists at this station');return}
+  p.name=name;p.pid=pid;p.station=station;
   p.coach=document.getElementById('e-c-'+id)?.value?.trim()||'';
   sv(d);toast('Saved');renderAll();renderPeople();
 }
