@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shell Site Heroes – Live Leaderboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#DD1D21;--yellow:#FBCE07;--amber:#8A6D00;--bg:#FFFFFF;--soft:#F4F6F8;--border:#DFE3E8;--ink:#12161C;--ink2:#374151;--muted:#6B7280}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#DD1D21,#8B0000);padding:16px 16px 12px;text-align:center;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(0,0,0,.07) 10px,rgba(0,0,0,.07) 20px)}
+.hdr-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;position:relative}
+.badge{width:40px;height:40px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:var(--red);flex-shrink:0}
+.hdr h1{font-size:24px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4);position:relative}
+.hdr-sub{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.95);position:relative;margin-bottom:8px}
+.wk-badge{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:#1A1A1A;font-size:12px;font-weight:800;padding:5px 14px;border-radius:20px;position:relative}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-bottom:1px solid var(--border)}
+.stat{padding:10px 6px;text-align:center;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.sv{font-size:22px;font-weight:900;color:var(--red);line-height:1}
+.sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-weight:600}
+
+/* NAV */
+.nav{display:flex;background:#fff;border-bottom:2px solid var(--border);overflow-x:auto;position:sticky;top:0;z-index:50}
+.nav button{flex:1;min-width:82px;padding:12px 4px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button.active{color:var(--red);border-bottom-color:var(--red);background:#FFF5F5}
+.view{display:none}.view.on{display:block}
+.sec{padding:14px}
+.sec-title{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:700}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PODIUM */
+.podium{display:flex;align-items:flex-end;gap:6px;justify-content:center;margin-bottom:14px}
+.pi{flex:1;text-align:center;max-width:110px}
+.pi.p1{order:2}.pi.p2{order:1}.pi.p3{order:3}
+.av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;margin:0 auto 4px;border:3px solid;overflow:hidden;background:#EEF1F5;color:var(--ink2)}
+.av img{width:100%;height:100%;object-fit:cover}
+.p1 .av{width:74px;height:74px;font-size:23px;border-color:#D4A017}.p2 .av{border-color:#9AA3AF}.p3 .av{border-color:#B87333}
+.cr{font-size:16px;display:block;margin-bottom:2px}.p1 .cr{font-size:20px}
+.pn{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p1 .pn{font-size:13px}
+.ps{font-size:10px;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psc{font-size:21px;font-weight:900;margin:1px 0}.p1 .psc{font-size:26px;color:#8A6D00}.p2 .psc{color:#4B5563}.p3 .psc{color:#8B4A1F}
+.ptl{font-size:9px;margin-bottom:4px;font-weight:700}
+.pb{margin-top:5px;border-radius:6px 6px 0 0;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.p1 .pb{background:linear-gradient(180deg,#F2C230,#D4A017);height:54px;font-size:25px;color:#3A2E00}
+.p2 .pb{background:linear-gradient(180deg,#D5DAE1,#AFB6C0);color:#2B313A}
+.p3 .pb{background:linear-gradient(180deg,#E0A874,#B87333);color:#3B1E08}
+
+/* RANK LIST */
+.rl{display:flex;flex-direction:column;gap:7px}
+.ri{background:#fff;border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:10px;border:1px solid var(--border);box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.rn{width:27px;height:27px;border-radius:7px;background:var(--soft);color:var(--ink2);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rav{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;overflow:hidden}
+.rav img{width:100%;height:100%;object-fit:cover}
+.rinfo{flex:1;min-width:0}.rname{font-size:15px;font-weight:800}.rmeta{font-size:11px;color:var(--muted)}
+.rright{text-align:right}.rscore{font-size:21px;font-weight:900;color:var(--red);line-height:1}.rtier{font-size:10px;margin-top:2px;font-weight:700}
+.tc{color:#8A6D00}.ts{color:#1B7F3B}.td{color:#B25E00}.tr{color:#C0272D}
+
+/* TIERS */
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tcard{background:#fff;border-radius:10px;padding:10px 12px;border:1px solid var(--border);border-left:4px solid;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tcard.ch{border-left-color:#D4A017}.tcard.st{border-left-color:#1B7F3B}.tcard.dv{border-left-color:#E07B00}.tcard.sr{border-left-color:#C0272D}
+.trr{font-size:17px;font-weight:900}.trn{font-size:11px;font-weight:800;margin:1px 0}.trd{font-size:10px;color:var(--muted)}
+
+/* WEEKS */
+.wg{display:flex;gap:6px;justify-content:center}
+.wd{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.wd.done{background:var(--red);color:#fff}
+.wd.cur{background:var(--yellow);color:#1A1A1A;box-shadow:0 0 0 3px rgba(251,206,7,.35)}
+.wd.todo{background:var(--soft);color:var(--muted);border:1px solid var(--border)}
+
+/* PROGRESS TABLE */
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th{background:var(--soft);color:var(--ink2);padding:8px 9px;text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;font-weight:800}
+.ptab td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:center;font-size:13px}
+.ptab td:first-child{text-align:left;font-weight:700}
+.ptab td:nth-child(2){font-size:11px;color:var(--muted)}
+.pill{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:800}
+.pill.ch{background:#FFF3CD;color:#7A5C00}.pill.st{background:#E3F5E9;color:#12693D}
+.pill.dv{background:#FFF0DB;color:#9A5200}.pill.sr{background:#FDE7E8;color:#A81E24}.pill.ns{background:var(--soft);color:var(--muted)}
+
+/* ===== GRID ENTRY (admin) ===== */
+.grid-wrap{border:1px solid var(--border);border-radius:10px;overflow-x:auto;overflow-y:visible;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px}
+table.grid th,table.grid td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0;text-align:center;white-space:nowrap}
+table.grid thead th{background:var(--soft);position:sticky;top:0;z-index:20;font-size:10px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.3px;padding:8px 6px;line-height:1.25}
+table.grid thead th .maxv{display:block;font-size:9px;color:var(--muted);font-weight:700;margin-top:2px}
+table.grid thead tr.grp th{background:#EEF1F5;font-size:10px;letter-spacing:.6px;padding:6px;color:var(--ink)}
+.id-col{position:sticky;left:0;z-index:16;background:#fff;text-align:center;padding:8px 4px;min-width:56px;width:56px;max-width:56px;white-space:nowrap;font-size:11px;font-weight:800;color:var(--muted)}
+th.name-col,td.name-col{position:sticky;left:56px;z-index:15;background:#fff;text-align:left;padding:8px 16px;width:280px;min-width:280px;max-width:280px;white-space:normal;overflow:hidden}
+thead th.id-col,thead th.name-col{z-index:30;background:var(--soft)}
+td.name-col .nm{font-size:13px;font-weight:800;line-height:1.25;text-align:justify;text-align-last:left;white-space:normal;overflow-wrap:break-word;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+tr.station-row td{background:#FFF5F5;position:sticky;left:0;text-align:left;padding:8px 10px;font-size:11px;font-weight:900;color:var(--red);letter-spacing:.6px;text-transform:uppercase}
+tr.grid-row:hover td{background:#FAFBFC}
+tr.grid-row:hover td.name-col{background:#FAFBFC}
+td.tick{width:44px}
+td.tick label{display:flex;align-items:center;justify-content:center;height:38px;cursor:pointer}
+td.tick input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);cursor:pointer}
+td.numcell{width:62px}
+td.numcell input{width:100%;height:38px;border:none;background:transparent;text-align:center;font-size:13px;font-weight:700;color:var(--ink);font-family:inherit}
+td.numcell input:focus{outline:2px solid var(--red);outline-offset:-2px;background:#FFF8F8}
+td.selcell{width:96px}
+td.selcell select{width:100%;height:38px;border:none;background:transparent;font-size:12px;font-weight:600;color:var(--ink);font-family:inherit;cursor:pointer;padding:0 4px}
+td.selcell select:focus{outline:2px solid var(--red);outline-offset:-2px}
+td.total{width:62px;background:#FFFBEB;font-size:16px;font-weight:900;color:var(--red)}
+td.kpi-name{min-width:190px;text-align:left;padding:6px 9px;white-space:normal}
+td.kpi-name input{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:12px;font-family:inherit;color:var(--ink);background:#fff}
+td.kpi-name input:focus{outline:none;border-color:var(--red)}
+#total-grid{table-layout:fixed;min-width:1050px;width:100%}
+#total-grid th.name-col,#total-grid td.name-col{width:350px;min-width:350px;max-width:350px}
+#total-grid td.name-col .nm{display:block;-webkit-line-clamp:unset;white-space:nowrap;text-align:left;text-overflow:ellipsis;overflow:hidden}
+#total-grid th:nth-child(3),#total-grid td:nth-child(3),#total-grid th:nth-child(4),#total-grid td:nth-child(4),#total-grid th:nth-child(5),#total-grid td:nth-child(5),#total-grid th:nth-child(6),#total-grid td:nth-child(6){width:90px}
+#total-grid th:nth-child(7),#total-grid td:nth-child(7){width:105px}
+#total-grid th:nth-child(8),#total-grid td:nth-child(8){width:160px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lg{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--ink2);font-weight:600}
+.lg b{color:var(--red);font-weight:900}
+
+/* BUTTONS */
+.btn{padding:11px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:none}
+.btn-red{background:var(--red);color:#fff;width:100%;padding:13px}
+.btn-red:hover{background:#b01519}.btn-red:active{transform:scale(.99)}
+.btn-line{background:var(--soft);color:var(--ink);border:1px solid var(--border);width:100%}
+.btn-line:hover{background:#E9ECF0}
+.btn-add{width:100%;padding:12px;background:#FFFDF2;color:var(--amber);border:1px dashed #E0C766;border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-sm{padding:6px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid var(--border);background:#fff;color:var(--ink2)}
+.btn-sm:hover{background:var(--soft)}
+.btn-sm.danger{color:var(--red);border-color:#F3C6C8}
+.btn-sm.danger:hover{background:#FDF2F2}
+.btn-del{background:transparent;border:none;color:#C3C9D2;cursor:pointer;font-size:15px;padding:4px 7px;font-family:inherit}
+.btn-del:hover{color:var(--red)}
+.wk-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.wk-btn{padding:7px 14px;border-radius:14px;border:1px solid var(--border);background:#fff;color:var(--ink2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.wk-btn.on{background:var(--red);color:#fff;border-color:var(--red)}
+.adm-tabs{display:flex;flex-wrap:wrap;margin-bottom:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.adm-tab{flex:1 1 120px;padding:11px 6px;background:#fff;border:none;color:var(--ink2);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.adm-tab.on{background:var(--red);color:#fff}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar .btn-sm{flex:0 0 auto}
+
+/* FORMS */
+.form-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.form-card .ft{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+.form-card input[type=text],.form-card select,.form-card textarea{background:#fff;border:1px solid #C9CFD8;border-radius:8px;color:var(--ink);font-size:14px;padding:10px 12px;width:100%;margin-bottom:8px;font-family:inherit}
+.form-card textarea{min-height:180px;resize:vertical;line-height:1.5}
+.form-card input:focus,.form-card select:focus,.form-card textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(221,29,33,.12)}
+.frow{display:flex;gap:8px}
+.frow .btn{flex:1}
+.pw{padding:44px 20px;text-align:center}
+.pw h2{color:var(--ink);margin-bottom:8px;font-size:20px}
+.pw p{color:var(--muted);font-size:14px;margin-bottom:18px}
+.pw input{background:#fff;border:1px solid #C9CFD8;border-radius:8px;color:var(--ink);font-size:16px;padding:12px 14px;width:100%;margin-bottom:12px;font-family:inherit}
+.pw input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(221,29,33,.12)}
+#search-inp{width:100%;background:#fff;border:1px solid #C9CFD8;border-radius:10px;color:var(--ink);font-size:16px;padding:12px 14px;font-family:inherit;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#search-inp:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(221,29,33,.12)}
+
+/* PARTICIPANT ADMIN */
+.pcard{background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05);overflow:hidden}
+.phdr{padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.pav{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#EEF1F5;color:var(--ink2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pinfo{flex:1}.pnm{font-size:15px;font-weight:800}.psb{font-size:11px;color:var(--muted)}
+.pbody{padding:13px;border-top:1px solid var(--border);background:var(--soft)}
+.ef{margin-bottom:8px}
+.ef label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;font-weight:700}
+.ef input,.ef select{background:#fff;border:1px solid #C9CFD8;border-radius:8px;color:var(--ink);font-size:14px;padding:9px 12px;width:100%;font-family:inherit}
+.ef input:focus,.ef select:focus{outline:none;border-color:var(--red)}
+.phrow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.phth{width:54px;height:54px;border-radius:50%;overflow:hidden;background:#fff;border:2px dashed #C3C9D2;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--muted);flex-shrink:0;cursor:pointer}
+.phth.has{border-style:solid;border-color:var(--border)}
+.phth img{width:100%;height:100%;object-fit:cover}
+.station-hdr{background:#FFF5F5;border:1px solid #F3C6C8;border-radius:9px;padding:9px 12px;margin:14px 0 8px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.station-hdr:hover{background:#FDEBEC}
+.station-hdr .snm{font-size:13px;font-weight:900;color:var(--red);letter-spacing:.5px;flex:1}
+.station-hdr .scount{font-size:11px;color:var(--muted);font-weight:700}
+.station-toggle{width:32px;height:32px;border:1px solid #F3C6C8;border-radius:8px;background:#fff;color:var(--red);font-size:20px;font-weight:800;line-height:1;cursor:pointer}
+.station-toggle:hover{background:#FDE7E8}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#12693D;color:#fff;padding:11px 20px;border-radius:22px;font-size:13px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 14px rgba(16,24,40,.18)}
+.toast.on{opacity:1}
+.lu{font-size:12px;color:#8A93A0;text-align:center;padding:8px 0 20px}
+.hidden{display:none}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.hint{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo"><div class="badge">⬡</div><h1>SITE HEROES</h1></div>
+  <div class="hdr-sub">Shell Six-Week Leaderboard</div>
+  <div class="wk-badge">🏁 <span id="wk-label">Week 1 of 6</span></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="sv" id="s-reg">0</div><div class="sl">Participants</div></div>
+  <div class="stat"><div class="sv" id="s-sta">0</div><div class="sl">Stations</div></div>
+  <div class="stat"><div class="sv" id="s-avg">—</div><div class="sl">Team Avg</div></div>
+  <div class="stat"><div class="sv" id="s-top">—</div><div class="sl">Top Score</div></div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="nav('rankings')" id="nb-rankings">🏆 Rankings</button>
+  <button onclick="nav('progress')" id="nb-progress">📊 Progress</button>
+  <button onclick="nav('my')" id="nb-my">👤 My Score</button>
+  <button onclick="nav('admin')" id="nb-admin">⚙️ Admin</button>
+</div>
+
+<!-- RANKINGS -->
+<div class="view on" id="v-rankings">
+  <div class="sec"><div class="sec-title">Top 3 Site Heroes</div><div class="podium" id="podium"></div></div>
+  <div class="sec" style="padding-top:0"><div class="sec-title">Full Rankings</div><div class="rl" id="rank-list"></div></div>
+  <div class="sec"><div class="sec-title">Performance Tiers</div>
+    <div class="tg">
+      <div class="tcard ch"><div class="trr tc">85–100</div><div class="trn tc">Site Hero Champion</div><div class="trd">Top recognition</div></div>
+      <div class="tcard st"><div class="trr ts">70–84</div><div class="trn ts">Strong Performer</div><div class="trd">Excellent result</div></div>
+      <div class="tcard dv"><div class="trr td">55–69</div><div class="trn td">Developing Hero</div><div class="trd">Keep improving</div></div>
+      <div class="tcard sr"><div class="trr tr">Below 55</div><div class="trn tr">Support Required</div><div class="trd">Coaching plan</div></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-title">Programme Progress</div><div class="wg" id="wg"></div></div>
+  <div class="lu" id="lu"></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="view" id="v-progress">
+  <div class="sec">
+    <div class="sec-title">Participant Progress Tracker</div>
+    <div style="overflow-x:auto">
+      <table class="ptab"><thead><tr>
+        <th>Name</th><th>Station</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>W5</th><th>W6</th><th>Avg</th><th>Tier</th>
+      </tr></thead><tbody id="prog-body"></tbody></table>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-title">Station Standings</div>
+    <div style="overflow-x:auto">
+      <table class="ptab"><thead><tr><th>Station</th><th>Participants</th><th>Avg Score</th><th>Best</th></tr></thead>
+      <tbody id="station-body"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- MY SCORE -->
+<div class="view" id="v-my">
+  <div class="sec">
+    <div class="sec-title">Find My Score</div>
+    <input type="text" id="search-inp" placeholder="Type your name or participant ID…" oninput="doSearch()">
+    <div style="height:12px"></div>
+    <div id="search-res"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="view" id="v-admin">
+  <div id="pw-wrap">
+    <div class="pw">
+      <h2>Admin Access</h2>
+      <p>Sign in with your approved editor account</p>
+      <input type="email" id="email-inp" placeholder="Email address">
+      <input type="password" id="pw-inp" placeholder="Password" onkeydown="if(event.key==='Enter')chkPw()">
+      <button class="btn btn-red" onclick="chkPw()">Unlock</button>
+      <p id="login-msg" style="margin-top:12px;font-size:11px;color:#9AA3AF"></p>
+    </div>
+  </div>
+  <div id="adm-panel" class="hidden">
+    <div class="sec">
+      <div class="adm-tabs">
+        <button class="adm-tab on" onclick="admTab('scores')" id="at-scores">📊 Scoring</button>
+        <button class="adm-tab" onclick="admTab('kpi')" id="at-kpi">🎯 KPI</button>
+        <button class="adm-tab" onclick="admTab('gem')" id="at-gem">💎 Work GEM</button>
+        <button class="adm-tab" onclick="admTab('quiz')" id="at-quiz">🧠 Quiz</button>
+        <button class="adm-tab" onclick="admTab('total')" id="at-total">💯 Total Marks</button>
+        <button class="adm-tab" onclick="admTab('people')" id="at-people">👥 People</button>
+      </div>
+
+      <!-- SCORING GRID -->
+      <div id="p-scores">
+        <div class="sec-title">Weeks 3–6 Daily Scoring</div>
+        <div class="toolbar">
+          <input type="text" id="score-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchScores()" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
+          <button class="btn-sm" onclick="searchScores()">Search</button>
+          <button class="btn-sm" onclick="clearScoreSearch()">Clear</button>
+        </div>
+        <div class="legend">
+          <div class="lg">Each daily tick <b>1 point</b></div>
+          <div class="lg">Each week <b>maximum 5%</b></div>
+          <div class="lg">Weeks 3–6 <b>maximum 16 points / 20%</b></div>
+        </div>
+        <div class="hint">Weeks 1 and 2 have no scoring fields. Tick D1–D4 for Weeks 3–6; totals calculate automatically.</div>
+        <div class="grid-wrap"><table class="grid" id="score-grid"></table></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-red" onclick="saveGrid()">Save All Scores</button>
+      </div>
+
+      <!-- KPI GRID -->
+      <div id="p-kpi" class="hidden">
+        <div class="sec-title">Monthly KPI Achievement</div>
+        <div class="toolbar">
+          <input type="text" id="kpi-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchKpis()" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
+          <button class="btn-sm" onclick="searchKpis()">Search</button>
+          <button class="btn-sm" onclick="clearKpiSearch()">Clear</button>
+        </div>
+        <div class="hint">Enter the monthly KPI, target quantity, and actual quantity achieved. The KPI percentage is calculated proportionally up to 30%.</div>
+        <div class="legend">
+          <div class="lg">Actual ÷ Target × 30 <b>= KPI %</b></div>
+          <div class="lg">Maximum contribution <b>30%</b></div>
+          <div class="lg">Actual ≥ Target <b>= Achieved</b></div>
+        </div>
+        <div class="grid-wrap"><table class="grid" id="kpi-grid"></table></div>
+        <div style="height:12px"></div>
+        <button class="btn btn-red" onclick="saveKpiGrid()">Save Monthly KPIs</button>
+      </div>
+
+      <!-- WORK GEM -->
+      <div id="p-gem" class="hidden">
+        <div class="sec-title">Work GEM — 30%</div>
+        <div class="toolbar">
+          <input type="text" id="gem-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchMark('gem')" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
+          <button class="btn-sm" onclick="searchMark('gem')">Search</button><button class="btn-sm" onclick="clearMarkSearch('gem')">Clear</button>
+        </div>
+        <div class="hint">Temporary method: enter the Work GEM mark directly from 0 to 30. The method can be adjusted later.</div>
+        <div class="grid-wrap"><table class="grid" id="gem-grid"></table></div><div style="height:12px"></div>
+        <button class="btn btn-red" onclick="saveDirectMarks('gem')">Save Work GEM Marks</button>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="p-quiz" class="hidden">
+        <div class="sec-title">Quiz — 20%</div>
+        <div class="toolbar">
+          <input type="text" id="quiz-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchMark('quiz')" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
+          <button class="btn-sm" onclick="searchMark('quiz')">Search</button><button class="btn-sm" onclick="clearMarkSearch('quiz')">Clear</button>
+        </div>
+        <div class="hint">Temporary method: enter the Quiz mark directly from 0 to 20. The method can be adjusted later.</div>
+        <div class="grid-wrap"><table class="grid" id="quiz-grid"></table></div><div style="height:12px"></div>
+        <button class="btn btn-red" onclick="saveDirectMarks('quiz')">Save Quiz Marks</button>
+      </div>
+
+      <!-- TOTAL MARKS -->
+      <div id="p-total" class="hidden">
+        <div class="sec-title">Total Marks — 100%</div>
+        <div class="hint">Daily Scoring 20% + KPI 30% + Work GEM 30% + Quiz 20%.</div>
+        <div class="legend"><div class="lg">Very Good <b>80–100%</b></div><div class="lg">Good <b>60–79.99%</b></div><div class="lg">Bad <b>Below 60%</b></div></div>
+        <div class="grid-wrap"><table class="grid" id="total-grid"></table></div>
+      </div>
+
+      <!-- PEOPLE -->
+      <div id="p-people" class="hidden">
+        <div class="toolbar">
+          <button class="btn-sm" onclick="showStationForm()">+ Add Station</button>
+          <button class="btn-sm" onclick="showPartForm()">+ Add Participant</button>
+          <button class="btn-sm" onclick="showBulkPartForm()">+ Bulk Add Participants</button>
+          <button class="btn-sm" onclick="saveOnline()">☁ Save Online</button>
+          <button class="btn-sm" onclick="saveBackup()">💾 Save Backup</button>
+        </div>
+        <div id="form-wrap"></div>
+        <div id="people-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="fpool" class="hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='shell_sh_v3';
+const SUPABASE_URL='https://nljdpchijdwnthzujrgn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_0ROdsntnlLq0TACt1Xu8Ag_RdS8YfdV';
+const cloud=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+/* ---------- DATA ---------- */
+function blankWeek(){return{ass:0,onl:0,quiz:0,wA:0,wP:0,wR:0,wI:0,wS:0,sPromo:0,sPct:0,d1:0,d2:0,d3:0,d4:0}}
+function blankWeeks(){return Array.from({length:6},blankWeek)}
+function blankKpi(){return{title:'',set:0,prog:0,done:0,evid:0,exceed:0}}
+function blankKpis(){return Array.from({length:6},blankKpi)}
+
+function ld(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);
+    d.stations=d.stations||[];d.participants=d.participants||[];
+    d.participants.forEach(p=>{p.scores=p.scores||blankWeeks();p.kpis=p.kpis||blankKpis();p.monthlyKpi=p.monthlyKpi||{title:'',target:0,actual:0};p.workGemMark=Math.max(0,Math.min(30,Number(p.workGemMark)||0));p.quizMark=Math.max(0,Math.min(20,Number(p.quizMark)||0))});
+    return d}}catch(e){}
+  return{week:1,stations:[],participants:[],updatedAt:null};
+}
+let cloudSaveQueue=Promise.resolve();
+function sv(d){
+  d.updatedAt=new Date().toISOString();
+  localStorage.setItem(KEY,JSON.stringify(d));
+  const snapshot=JSON.parse(JSON.stringify(d));
+  cloudSaveQueue=cloudSaveQueue.then(()=>pushCloudData(snapshot)).catch(e=>console.error('Cloud save failed',e));
+}
+async function pushCloudData(d){
+  const {data:{session}}=await cloud.auth.getSession();
+  if(!session)return;
+  const {error}=await cloud.from('leaderboard_state').upsert({id:1,data:d,updated_at:new Date().toISOString(),updated_by:session.user.id});
+  if(error)throw error;
+}
+function applyCloudData(d){
+  if(!d||typeof d!=='object')return;
+  localStorage.setItem(KEY,JSON.stringify(d));
+  renderAll();
+  if(!unlocked)return;
+  if(aTab==='scores')renderScoreGrid();
+  if(aTab==='kpi')renderKpiGrid();
+  if(aTab==='gem')renderDirectMarks('gem');
+  if(aTab==='quiz')renderDirectMarks('quiz');
+  if(aTab==='total')renderTotalMarks();
+  if(aTab==='people')renderPeople();
+}
+async function initCloud(){
+  const {data,error}=await cloud.from('leaderboard_state').select('data').eq('id',1).maybeSingle();
+  if(!error&&data?.data)applyCloudData(data.data);
+  cloud.channel('leaderboard-live').on('postgres_changes',{event:'*',schema:'public',table:'leaderboard_state',filter:'id=eq.1'},payload=>{
+    if(payload.new?.data)applyCloudData(payload.new.data);
+  }).subscribe();
+  const {data:{session}}=await cloud.auth.getSession();
+  if(session)openAdmin();
+}
+
+/* ---------- SCORING ---------- */
+function cAss(s){return Math.min(25,Math.round((s.ass||0)*0.25))}
+function cOnl(s){return s.onl||0}
+function cQuiz(s){return Math.min(15,Math.round((s.quiz||0)*0.15))}
+function cWork(s){return(s.wA?8:0)+(s.wP?4:0)+Math.min(5,s.wR||0)+(s.wI?4:0)+(s.wS?4:0)}
+function tgtPts(p){if(p>=120)return 15;if(p>=100)return 13;if(p>=90)return 11;if(p>=80)return 9;if(p>=70)return 7;if(p>0)return 4;return 0}
+function cSales(s,k){
+  const base=Math.min(5,s.sPromo||0)+tgtPts(s.sPct||0);
+  const kp=k?kpiPts(k):0;
+  return Math.min(20,Math.round(base+kp*0.0)); // KPI kept separate below
+}
+function kpiPts(k){return(k.set?3:0)+(k.prog?5:0)+(k.done?8:0)+(k.evid?2:0)+(k.exceed?2:0)}
+function cWeek(s,k){
+  // Sales = promo + target, capped 20. KPI adds into Sales up to the 20 cap.
+  const sales=Math.min(20,(Math.min(5,s.sPromo||0)+tgtPts(s.sPct||0))+kpiPts(k||blankKpi()));
+  return cAss(s)+cOnl(s)+cQuiz(s)+cWork(s)+sales;
+}
+function overall(p){
+  return Math.round(participantTotalMarks(p));
+}
+function tier(v){
+  if(v>=85)return{l:'Site Hero Champion',c:'tc',p:'ch'};
+  if(v>=70)return{l:'Strong Performer',c:'ts',p:'st'};
+  if(v>=55)return{l:'Developing Hero',c:'td',p:'dv'};
+  if(v>0)return{l:'Support Required',c:'tr',p:'sr'};
+  return{l:'Not Started',c:'',p:'ns'};
+}
+function ini(n){return(n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+function avh(p){return p.photo?`<img src="${p.photo}" alt="">`:ini(p.name)}
+function ranked(){return[...ld().participants].map(p=>({...p,ov:overall(p)})).sort((a,b)=>b.ov-a.ov)}
+function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function capName(t){return(t||'').trim().toUpperCase()}
+
+/* ---------- PUBLIC RENDER ---------- */
+function renderAll(){
+  const d=ld(),list=ranked();
+  document.getElementById('wk-label').textContent=`Week ${d.week} of 6`;
+  const sc=list.map(p=>p.ov).filter(v=>v>0);
+  document.getElementById('s-reg').textContent=list.length;
+  document.getElementById('s-sta').textContent=d.stations.length;
+  document.getElementById('s-avg').textContent=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'—';
+  document.getElementById('s-top').textContent=sc.length?Math.max(...sc):'—';
+
+  const ord=['p1','p2','p3'],cr=['👑','🥈','🥉'];
+  document.getElementById('podium').innerHTML=list.slice(0,3).map((p,i)=>{
+    const t=tier(p.ov);
+    return`<div class="pi ${ord[i]}"><span class="cr">${cr[i]}</span><div class="av">${avh(p)}</div>
+    <div class="pn">${esc(capName(p.name))||'—'}</div><div class="ps">${esc(p.station)||''}</div>
+    <div class="psc">${p.ov}</div><div class="ptl ${t.c}">${t.l}</div><div class="pb">${i+1}</div></div>`;
+  }).join('')||'<div class="empty" style="width:100%">No participants yet — add them in Admin › People</div>';
+
+  document.getElementById('rank-list').innerHTML=list.slice(3).map((p,i)=>{
+    const t=tier(p.ov);
+    return`<div class="ri"><div class="rn">${i+4}</div><div class="rav">${avh(p)}</div>
+    <div class="rinfo"><div class="rname">${esc(capName(p.name))||'—'}</div>
+    <div class="rmeta">${[esc(p.pid),esc(p.station)].filter(Boolean).join(' · ')}</div></div>
+    <div class="rright"><div class="rscore">${p.ov}</div><div class="rtier ${t.c}">${t.l}</div></div></div>`;
+  }).join('');
+
+  document.getElementById('wg').innerHTML=Array.from({length:6},(_,i)=>{
+    const w=i+1,c=w<d.week?'done':w===d.week?'cur':'todo';
+    return`<div class="wd ${c}">W${w}</div>`;}).join('');
+
+  if(d.updatedAt){const t=new Date(d.updatedAt);
+    document.getElementById('lu').textContent='Updated: '+t.toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+  document.getElementById('prog-body').innerHTML=list.map(p=>{
+    const t=tier(p.ov);
+    const ws=p.scores.map((s,i)=>{const v=cWeek(s,p.kpis[i]);return v>0?v:'—'});
+    return`<tr><td>${esc(capName(p.name))||'—'}</td><td>${esc(p.station)||''}</td>
+    ${ws.map(v=>`<td>${v}</td>`).join('')}
+    <td style="font-weight:900;color:var(--red)">${p.ov||'—'}</td>
+    <td><span class="pill ${t.p}">${t.l==='Not Started'?'—':t.l.split(' ')[0]}</span></td></tr>`;
+  }).join('')||'<tr><td colspan="10" class="empty">No participants yet</td></tr>';
+
+  // station standings
+  const byStation={};
+  list.forEach(p=>{const s=p.station||'Unassigned';(byStation[s]=byStation[s]||[]).push(p)});
+  document.getElementById('station-body').innerHTML=Object.entries(byStation).map(([st,ps])=>{
+    const vals=ps.map(p=>p.ov).filter(v=>v>0);
+    const avg=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+    const best=vals.length?Math.max(...vals):0;
+    return{st,n:ps.length,avg,best};
+  }).sort((a,b)=>b.avg-a.avg).map(r=>
+    `<tr><td>${esc(r.st)}</td><td>${r.n}</td><td style="font-weight:900;color:var(--red)">${r.avg||'—'}</td><td>${r.best||'—'}</td></tr>`
+  ).join('')||'<tr><td colspan="4" class="empty">No stations yet</td></tr>';
+}
+
+/* ---------- SEARCH ---------- */
+function doSearch(){
+  const q=document.getElementById('search-inp').value.trim().toLowerCase();
+  const el=document.getElementById('search-res');
+  if(q.length<2){el.innerHTML='<div class="empty">Type at least 2 characters</div>';return}
+  const list=ranked();
+  const f=list.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.pid||'').toLowerCase().includes(q));
+  if(!f.length){el.innerHTML='<div class="empty">No match found</div>';return}
+  const d=ld();
+  el.innerHTML=f.map(p=>{
+    const rank=list.indexOf(p)+1,t=tier(p.ov);
+    const k=p.kpis[(d.week||1)-1]||blankKpi();
+    const rows=p.scores.map((s,i)=>{const v=cWeek(s,p.kpis[i]);return v>0?
+      `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <span style="color:var(--muted)">Week ${i+1}</span>
+      <span style="font-weight:800;color:${v>=85?'#8A6D00':v>=70?'#1B7F3B':v>=55?'#B25E00':'#C0272D'}">${v}/100</span></div>`:''
+    }).filter(Boolean).join('');
+    return`<div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:15px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.06)">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+    <div style="width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;overflow:hidden;flex-shrink:0">${avh(p)}</div>
+    <div style="flex:1"><div style="font-size:16px;font-weight:800">${esc(capName(p.name))}</div>
+    <div style="font-size:12px;color:var(--muted)">${[esc(p.pid),esc(p.station)].filter(Boolean).join(' · ')}</div></div>
+    <div style="text-align:right"><div style="font-size:11px;color:var(--muted)">Rank</div>
+    <div style="font-size:23px;font-weight:900;color:var(--red)">#${rank}</div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+    <div style="background:var(--soft);border-radius:9px;padding:11px;text-align:center">
+    <div style="font-size:28px;font-weight:900;color:var(--red)">${p.ov}</div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700">Overall</div></div>
+    <div style="background:var(--soft);border-radius:9px;padding:11px;text-align:center;display:flex;flex-direction:column;justify-content:center">
+    <div style="font-size:13px;font-weight:800;color:${t.c==='tc'?'#8A6D00':t.c==='ts'?'#1B7F3B':t.c==='td'?'#B25E00':'#C0272D'}">${t.l}</div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-top:3px">Tier</div></div></div>
+    ${k.title?`<div style="background:#FFFBEB;border-left:4px solid var(--yellow);border-radius:8px;padding:10px;margin-bottom:12px">
+    <div style="font-size:10px;color:var(--amber);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">🎯 Week ${d.week} KPI</div>
+    <div style="font-size:13px;color:var(--ink)">${esc(k.title)}</div>
+    <div style="font-size:12px;font-weight:800;color:var(--red);margin-top:4px">${kpiPts(k)} pts earned</div></div>`:''}
+    ${rows?`<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:700">Weekly Scores</div>${rows}`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- ADMIN ---------- */
+let unlocked=false,aWk=1,kWk=1,aTab='scores';
+
+function openAdmin(){
+  unlocked=true;
+  document.getElementById('pw-wrap').classList.add('hidden');
+  document.getElementById('adm-panel').classList.remove('hidden');
+  renderScoreGrid();
+}
+async function chkPw(){
+  const email=document.getElementById('email-inp').value.trim(),password=document.getElementById('pw-inp').value;
+  const msg=document.getElementById('login-msg');
+  if(!email||!password){msg.textContent='Enter your email and password.';return;}
+  msg.textContent='Signing in…';
+  const {error}=await cloud.auth.signInWithPassword({email,password});
+  if(error){document.getElementById('pw-inp').value='';msg.textContent='Sign-in failed: '+error.message;return;}
+  msg.textContent='';openAdmin();
+}
+function admTab(t){
+  if(t==='total')saveActiveMarksSilently();
+  aTab=t;
+  ['scores','kpi','gem','quiz','total','people'].forEach(n=>{
+    document.getElementById('at-'+n).classList.toggle('on',n===t);
+    document.getElementById('p-'+n).classList.toggle('hidden',n!==t);
+  });
+  if(t==='scores')renderScoreGrid();
+  if(t==='kpi')renderKpiGrid();
+  if(t==='gem')renderDirectMarks('gem');
+  if(t==='quiz')renderDirectMarks('quiz');
+  if(t==='total')renderTotalMarks();
+  if(t==='people')renderPeople();
+}
+
+function saveActiveMarksSilently(){
+  if(!unlocked)return;
+  const d=ld();let changed=false;
+  if(aTab==='scores')d.participants.forEach(p=>{
+    if(document.getElementById('g-w3-d1-'+p.id)){
+      for(let w=3;w<=6;w++)p.scores[w-1]=readDailyWeek(p.id,w,p.scores[w-1]);
+      changed=true;
+    }
+  });
+  if(aTab==='kpi')d.participants.forEach(p=>{
+    if(document.getElementById('k-title-'+p.id)){p.monthlyKpi=readMonthlyKpi(p.id);changed=true}
+  });
+  if(aTab==='gem'||aTab==='quiz'){
+    const cfg=markConfig(aTab);
+    d.participants.forEach(p=>{const input=document.getElementById(`${aTab}-mark-${p.id}`);if(input){p[cfg.field]=clampMark(input.value,cfg.max);changed=true}});
+  }
+  if(changed)sv(d);
+}
+
+/* ----- SCORE GRID ----- */
+let scoreQuery='';
+
+function dailyPoints(s){return['d1','d2','d3','d4'].reduce((n,k)=>n+(s?.[k]?1:0),0)}
+function dailyPercent(s){return dailyPoints(s)*1.25}
+function fmtPct(v){return Number.isInteger(v)?String(v):v.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')}
+
+function renderScoreGrid(){
+  if(!unlocked)return;
+  const d=ld(),q=scoreQuery.toLowerCase();
+  const people=q?d.participants.filter(p=>[p.pid,p.name,p.station].some(v=>(v||'').toLowerCase().includes(q))):d.participants;
+  const groups=groupByStation(people);
+  if(!people.length){
+    document.getElementById('score-grid').innerHTML=`<tr><td class="empty">${q?'No matching participants.':'Add participants in the People tab first.'}</td></tr>`;
+    return;
+  }
+  let h=`<thead>
+  <tr class="grp"><th class="id-col" rowspan="2">ID</th><th class="name-col" rowspan="2">Participant Name</th>
+  <th colspan="5">Week 3</th><th colspan="5">Week 4</th><th colspan="5">Week 5</th><th colspan="5">Week 6</th>
+  <th rowspan="2" class="total">Total<br><span class="maxv">/16</span></th><th rowspan="2" class="total">Total Scoring<br><span class="maxv">/20%</span></th></tr>
+  <tr>
+  ${Array.from({length:4},()=>'<th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>%<span class="maxv">/5%</span></th>').join('')}
+  </tr></thead><tbody>`;
+
+  groups.forEach(g=>{
+    h+=`<tr class="station-row"><td colspan="24">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
+    g.people.forEach(p=>{
+      h+=`<tr class="grid-row" data-id="${p.id}">
+      <td class="id-col">${esc(p.pid)||'—'}</td>
+      <td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>`;
+      for(let w=3;w<=6;w++){
+        const s=p.scores[w-1]||blankWeek();
+        for(let day=1;day<=4;day++)h+=`<td class="tick"><label><input type="checkbox" id="g-w${w}-d${day}-${p.id}" ${s['d'+day]?'checked':''} onchange="rowCalc(${p.id})"></label></td>`;
+        h+=`<td class="total" id="g-w${w}-pct-${p.id}">${fmtPct(dailyPercent(s))}%</td>`;
+      }
+      const total=[3,4,5,6].reduce((n,w)=>n+dailyPoints(p.scores[w-1]),0);
+      h+=`<td class="total" id="g-points-${p.id}">${total}</td><td class="total" id="g-total-${p.id}">${fmtPct(total*1.25)}%</td></tr>`;
+    });
+  });
+  h+='</tbody>';
+  document.getElementById('score-grid').innerHTML=h;
+}
+
+function readDailyWeek(id,w,old){
+  const s={...(old||blankWeek())};
+  for(let day=1;day<=4;day++)s['d'+day]=document.getElementById(`g-w${w}-d${day}-${id}`)?.checked?1:0;
+  return s;
+}
+function rowCalc(id){
+  let total=0;
+  for(let w=3;w<=6;w++){
+    let points=0;
+    for(let day=1;day<=4;day++)if(document.getElementById(`g-w${w}-d${day}-${id}`)?.checked)points++;
+    total+=points;
+    document.getElementById(`g-w${w}-pct-${id}`).textContent=fmtPct(points*1.25)+'%';
+  }
+  document.getElementById('g-points-'+id).textContent=total;
+  document.getElementById('g-total-'+id).textContent=fmtPct(total*1.25)+'%';
+}
+function saveGrid(){
+  const d=ld();
+  d.participants.forEach(p=>{
+    if(document.getElementById('g-w3-d1-'+p.id))for(let w=3;w<=6;w++)p.scores[w-1]=readDailyWeek(p.id,w,p.scores[w-1]);
+  });
+  sv(d);toast('Daily scores saved');renderAll();renderScoreGrid();
+}
+function searchScores(){scoreQuery=document.getElementById('score-search')?.value?.trim()||'';renderScoreGrid();document.getElementById('score-search').value=scoreQuery}
+function clearScoreSearch(){scoreQuery='';renderScoreGrid();document.getElementById('score-search').value=''}
+
+/* ----- KPI GRID ----- */
+let kpiQuery='';
+
+function monthlyKpiPercent(k){
+  const target=Math.max(0,Number(k?.target)||0),actual=Math.max(0,Number(k?.actual)||0);
+  return target?Math.min(30,(actual/target)*30):0;
+}
+function monthlyKpiStatus(k){
+  const target=Math.max(0,Number(k?.target)||0),actual=Math.max(0,Number(k?.actual)||0);
+  if(!target)return{label:'Not Set',cls:'ns'};
+  if(actual>=target)return{label:'Achieved',cls:'st'};
+  return{label:'Not Achieved',cls:'sr'};
+}
+function renderKpiGrid(){
+  if(!unlocked)return;
+  const d=ld(),q=kpiQuery.toLowerCase();
+  const people=q?d.participants.filter(p=>[p.pid,p.name,p.station].some(v=>(v||'').toLowerCase().includes(q))):d.participants;
+  if(!people.length){
+    document.getElementById('kpi-grid').innerHTML=`<tr><td class="empty">${q?'No matching participants.':'Add participants in the People tab first.'}</td></tr>`;
+    return;
+  }
+  const groups=groupByStation(people);
+  let h=`<thead><tr>
+  <th class="id-col">ID</th>
+  <th class="name-col">Participant Name</th>
+  <th style="min-width:260px">Monthly KPI</th>
+  <th style="min-width:90px">Target</th>
+  <th style="min-width:90px">Actual</th>
+  <th style="min-width:110px">Achievement</th>
+  <th class="total" style="min-width:90px">KPI %<span class="maxv">/30%</span></th></tr></thead><tbody>`;
+
+  groups.forEach(g=>{
+    h+=`<tr class="station-row"><td colspan="7">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
+    g.people.forEach(p=>{
+      const k=p.monthlyKpi||{title:'',target:0,actual:0},status=monthlyKpiStatus(k);
+      h+=`<tr class="grid-row">
+      <td class="id-col">${esc(p.pid)||'—'}</td>
+      <td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>
+      <td class="kpi-name"><input type="text" id="k-title-${p.id}" value="${esc(k.title)}" placeholder="e.g. Sell 100 water bottles"></td>
+      <td class="numcell"><input type="number" min="0" id="k-target-${p.id}" value="${k.target||''}" placeholder="100" oninput="kpiCalc(${p.id})"></td>
+      <td class="numcell"><input type="number" min="0" id="k-actual-${p.id}" value="${k.actual||''}" placeholder="0" oninput="kpiCalc(${p.id})"></td>
+      <td id="k-status-${p.id}"><span class="pill ${status.cls}">${status.label}</span></td>
+      <td class="total" id="k-percent-${p.id}">${fmtPct(monthlyKpiPercent(k))}%</td></tr>`;
+    });
+  });
+  h+='</tbody>';
+  document.getElementById('kpi-grid').innerHTML=h;
+}
+function readMonthlyKpi(id){
+  const g=x=>document.getElementById(x);
+  return{
+    title:g('k-title-'+id)?.value?.trim()||'',
+    target:Math.max(0,parseFloat(g('k-target-'+id)?.value)||0),
+    actual:Math.max(0,parseFloat(g('k-actual-'+id)?.value)||0)
+  };
+}
+function kpiCalc(id){
+  const k=readMonthlyKpi(id),status=monthlyKpiStatus(k);
+  document.getElementById('k-percent-'+id).textContent=fmtPct(monthlyKpiPercent(k))+'%';
+  document.getElementById('k-status-'+id).innerHTML=`<span class="pill ${status.cls}">${status.label}</span>`;
+}
+function saveKpiGrid(){
+  const d=ld();
+  d.participants.forEach(p=>{if(document.getElementById('k-title-'+p.id))p.monthlyKpi=readMonthlyKpi(p.id)});
+  sv(d);toast('Monthly KPIs saved');renderAll();renderKpiGrid();
+}
+function searchKpis(){kpiQuery=document.getElementById('kpi-search')?.value?.trim()||'';renderKpiGrid();document.getElementById('kpi-search').value=kpiQuery}
+function clearKpiSearch(){kpiQuery='';renderKpiGrid();document.getElementById('kpi-search').value=''}
+
+/* ----- WORK GEM, QUIZ & TOTAL ----- */
+const markQueries={gem:'',quiz:''};
+function markConfig(type){return type==='gem'?{field:'workGemMark',label:'Work GEM',max:30}:{field:'quizMark',label:'Quiz',max:20}}
+function clampMark(value,max){return Math.max(0,Math.min(max,parseFloat(value)||0))}
+
+function renderDirectMarks(type){
+  if(!unlocked)return;
+  const d=ld(),cfg=markConfig(type),q=markQueries[type].toLowerCase();
+  const people=q?d.participants.filter(p=>[p.pid,p.name,p.station].some(v=>(v||'').toLowerCase().includes(q))):d.participants;
+  const grid=document.getElementById(type+'-grid');
+  if(!people.length){grid.innerHTML=`<tr><td class="empty">${q?'No matching participants.':'Add participants in the People tab first.'}</td></tr>`;return;}
+  const groups=groupByStation(people);
+  let h=`<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>${cfg.label} Mark<span class="maxv">/${cfg.max}</span></th><th class="total">Contribution<span class="maxv">/${cfg.max}%</span></th></tr></thead><tbody>`;
+  groups.forEach(g=>{
+    h+=`<tr class="station-row"><td colspan="4">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
+    g.people.forEach(p=>{
+      const value=clampMark(p[cfg.field],cfg.max);
+      h+=`<tr class="grid-row"><td class="id-col">${esc(p.pid)||'—'}</td><td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>
+      <td class="numcell"><input type="number" min="0" max="${cfg.max}" step="0.01" id="${type}-mark-${p.id}" value="${value||''}" placeholder="0" oninput="directMarkCalc('${type}',${p.id})"></td>
+      <td class="total" id="${type}-percent-${p.id}">${fmtPct(value)}%</td></tr>`;
+    });
+  });
+  grid.innerHTML=h+'</tbody>';
+}
+function directMarkCalc(type,id){
+  const cfg=markConfig(type),input=document.getElementById(`${type}-mark-${id}`),value=clampMark(input?.value,cfg.max);
+  document.getElementById(`${type}-percent-${id}`).textContent=fmtPct(value)+'%';
+}
+function saveDirectMarks(type){
+  const d=ld(),cfg=markConfig(type);
+  d.participants.forEach(p=>{const input=document.getElementById(`${type}-mark-${p.id}`);if(input)p[cfg.field]=clampMark(input.value,cfg.max)});
+  sv(d);toast(`${cfg.label} marks saved`);renderAll();renderDirectMarks(type);
+}
+function searchMark(type){markQueries[type]=document.getElementById(type+'-search')?.value?.trim()||'';renderDirectMarks(type);document.getElementById(type+'-search').value=markQueries[type]}
+function clearMarkSearch(type){markQueries[type]='';renderDirectMarks(type);document.getElementById(type+'-search').value=''}
+function dailyTotalPercent(p){return[3,4,5,6].reduce((sum,w)=>sum+dailyPoints(p.scores?.[w-1]),0)*1.25}
+function participantTotalMarks(p){return Math.min(100,dailyTotalPercent(p)+monthlyKpiPercent(p.monthlyKpi)+clampMark(p.workGemMark,30)+clampMark(p.quizMark,20))}
+function totalResult(mark){
+  if(mark>=80)return{label:'Very Good',cls:'st'};
+  if(mark>=60)return{label:'Good',cls:'dv'};
+  return{label:'Bad',cls:'sr'};
+}
+function renderTotalMarks(){
+  if(!unlocked)return;
+  const d=ld(),groups=groupByStation(d.participants),grid=document.getElementById('total-grid');
+  if(!d.participants.length){grid.innerHTML='<tr><td class="empty">Add participants in the People tab first.</td></tr>';return;}
+  let h='<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>Daily<span class="maxv">/20%</span></th><th>KPI<span class="maxv">/30%</span></th><th>Work GEM<span class="maxv">/30%</span></th><th>Quiz<span class="maxv">/20%</span></th><th class="total">Total Marks<span class="maxv">/100%</span></th><th>Result</th></tr></thead><tbody>';
+  groups.forEach(g=>{
+    h+=`<tr class="station-row"><td colspan="8">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
+    g.people.forEach(p=>{
+      const daily=dailyTotalPercent(p),kpi=monthlyKpiPercent(p.monthlyKpi),gem=clampMark(p.workGemMark,30),quiz=clampMark(p.quizMark,20),total=participantTotalMarks(p),result=totalResult(total);
+      h+=`<tr class="grid-row"><td class="id-col">${esc(p.pid)||'—'}</td><td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td><td>${fmtPct(daily)}%</td><td>${fmtPct(kpi)}%</td><td>${fmtPct(gem)}%</td><td>${fmtPct(quiz)}%</td><td class="total">${fmtPct(total)}%</td><td><span class="pill ${result.cls}">${result.label}</span></td></tr>`;
+    });
+  });
+  grid.innerHTML=h+'</tbody>';
+}
+
+/* ----- PEOPLE ----- */
+function groupByStation(parts){
+  const d=ld();
+  const order=d.stations.length?d.stations.slice():[];
+  const map={};
+  parts.forEach(p=>{const s=p.station||'Unassigned';(map[s]=map[s]||[]).push(p)});
+  const out=[];
+  order.forEach(s=>{if(map[s]){out.push({station:s,people:map[s]});delete map[s]}});
+  Object.keys(map).sort().forEach(s=>out.push({station:s,people:map[s]}));
+  return out;
+}
+
+const collapsedStations=new Set();
+const knownStations=new Set();
+let renderedStations=[];
+
+function renderPeople(){
+  const d=ld();
+  const groups=groupByStation(d.participants);
+  let h='';
+  if(!d.stations.length&&!d.participants.length){
+    h='<div class="empty">No stations yet. Add a station above.</div>';
+  }
+  // stations with no participants still show
+  const shown=new Set(groups.map(g=>g.station));
+  d.stations.forEach(s=>{if(!shown.has(s))groups.push({station:s,people:[]})});
+
+  renderedStations=groups.map(g=>g.station);
+  groups.forEach(g=>{
+    if(!knownStations.has(g.station)){
+      knownStations.add(g.station);
+      collapsedStations.add(g.station);
+    }
+  });
+  groups.forEach((g,i)=>{
+    const collapsed=collapsedStations.has(g.station);
+    h+=`<div class="station-hdr" onclick="togStation(${i})" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();togStation(${i})}"><div class="snm">🏪 ${esc(g.station)}</div>
+    <div class="scount">${g.people.length} pax</div>
+    <button class="station-toggle" id="st-${i}" onclick="event.stopPropagation();togStation(${i})" aria-expanded="${!collapsed}" aria-label="${collapsed?'Expand':'Collapse'} ${esc(g.station)}">${collapsed?'+':'−'}</button>
+    <button class="btn-sm danger" onclick="event.stopPropagation();delStation('${esc(g.station).replace(/'/g,"\\'")}')">Delete</button></div>`;
+    h+=`<div id="sg-${i}"${collapsed?' class="hidden"':''}>`;
+    if(!g.people.length){h+='<div class="empty" style="padding:12px">No participants at this station yet</div>';}
+    g.people.forEach(p=>{
+      h+=`<div class="pcard">
+      <div class="phdr" onclick="togP(${p.id})">
+      <div class="pav">${avh(p)}</div>
+      <div class="pinfo"><div class="pnm">${esc(capName(p.name))}</div>
+      <div class="psb">${[esc(p.pid),esc(p.coach)].filter(Boolean).join(' · ')||'No ID'}</div></div>
+      <button class="btn-del" onclick="event.stopPropagation();delPart(${p.id})">✕</button></div>
+      <div class="pbody hidden" id="pb-${p.id}">
+      <div class="phrow">
+      <div class="phth${p.photo?' has':''}" onclick="upload(${p.id})">${p.photo?`<img src="${p.photo}">`:'📷'}</div>
+      <div><div style="font-size:13px;color:var(--ink2);margin-bottom:6px">Profile photo</div>
+      <button class="btn-sm" onclick="upload(${p.id})">Upload</button>
+      ${p.photo?`<button class="btn-sm danger" onclick="rmPhoto(${p.id})">Remove</button>`:''}</div></div>
+      <div class="ef"><label>Name</label><input type="text" id="e-n-${p.id}" value="${esc(capName(p.name))}" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="ef"><label>Participant ID</label><input type="text" id="e-i-${p.id}" value="${esc(p.pid)}"></div>
+      <div class="ef"><label>Station</label><select id="e-s-${p.id}">
+        ${d.stations.map(s=>`<option value="${esc(s)}"${p.station===s?' selected':''}>${esc(s)}</option>`).join('')}
+        ${d.stations.includes(p.station)?'':`<option value="${esc(p.station||'')}" selected>${esc(p.station||'Unassigned')}</option>`}
+      </select></div>
+      <div class="ef"><label>Site Manager / Coach</label><input type="text" id="e-c-${p.id}" value="${esc(p.coach)}"></div>
+      <button class="btn btn-red" onclick="saveP(${p.id})">Save</button>
+      </div></div>`;
+    });
+    h+='</div>';
+  });
+  document.getElementById('people-list').innerHTML=h;
+}
+function togStation(i){
+  const name=renderedStations[i],group=document.getElementById('sg-'+i),btn=document.getElementById('st-'+i);
+  if(!name||!group||!btn)return;
+  const collapsed=group.classList.toggle('hidden');
+  if(collapsed)collapsedStations.add(name);else collapsedStations.delete(name);
+  btn.textContent=collapsed?'+':'−';
+  btn.setAttribute('aria-expanded',String(!collapsed));
+  btn.setAttribute('aria-label',(collapsed?'Expand ':'Collapse ')+name);
+}
+function togP(id){document.getElementById('pb-'+id).classList.toggle('hidden')}
+
+function showStationForm(){
+  document.getElementById('form-wrap').innerHTML=`
+  <div class="form-card"><div class="ft">New Station</div>
+  <input type="text" id="ns-name" placeholder="Station name (e.g. Shell Jalan Ampang)">
+  <div class="frow"><button class="btn btn-line" onclick="closeForm()">Cancel</button>
+  <button class="btn btn-red" onclick="addStation()">Add Station</button></div></div>`;
+}
+function addStation(){
+  const n=document.getElementById('ns-name')?.value?.trim();if(!n)return;
+  const d=ld();if(!d.stations.includes(n))d.stations.push(n);
+  sv(d);closeForm();toast('Station added');renderAll();renderPeople();
+}
+function delStation(name){
+  const d=ld();
+  const n=d.participants.filter(p=>p.station===name).length;
+  if(!confirm(`Delete "${name}"?${n?`\n${n} participant(s) will become Unassigned.`:''}`))return;
+  d.stations=d.stations.filter(s=>s!==name);
+  d.participants.forEach(p=>{if(p.station===name)p.station=''});
+  sv(d);renderAll();renderPeople();
+}
+function showPartForm(){
+  const d=ld();
+  document.getElementById('form-wrap').innerHTML=`
+  <div class="form-card"><div class="ft">New Participant</div>
+  <input type="text" id="np-name" placeholder="Full name *" oninput="this.value=this.value.toUpperCase()">
+  <input type="text" id="np-pid" placeholder="Participant ID (e.g. P001)">
+  <select id="np-station">${d.stations.length?d.stations.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join(''):'<option value="">— add a station first —</option>'}</select>
+  <input type="text" id="np-coach" placeholder="Site Manager / Coach">
+  <div class="frow"><button class="btn btn-line" onclick="closeForm()">Cancel</button>
+  <button class="btn btn-red" onclick="addPart()">Add Participant</button></div></div>`;
+}
+function addPart(){
+  const n=capName(document.getElementById('np-name')?.value);if(!n)return;
+  const d=ld();
+  const id=d.participants.reduce((m,p)=>Math.max(m,p.id),0)+1;
+  d.participants.push({id,name:n,
+    pid:document.getElementById('np-pid')?.value?.trim()||'',
+    station:document.getElementById('np-station')?.value||'',
+    coach:document.getElementById('np-coach')?.value?.trim()||'',
+    photo:'',scores:blankWeeks(),kpis:blankKpis()});
+  sv(d);closeForm();toast('Participant added');renderAll();renderPeople();
+}
+function showBulkPartForm(){
+  document.getElementById('form-wrap').innerHTML=`
+  <div class="form-card"><div class="ft">Bulk Add Participants</div>
+  <div class="hint">Paste from Excel or type one person per line in this order:<br><b>Participant ID | Full Name | Station | Site Manager / Coach</b><br>Station and coach are optional. New station names will be created automatically.</div>
+  <textarea id="bulk-parts" placeholder="K001 | Siti Aminah | C01 - Shell Kg Pandan | Ahmad\nK002 | Nur Aisyah | C02 - Shell Ampang | Farah"></textarea>
+  <div id="bulk-msg" class="hint"></div>
+  <div class="frow"><button class="btn btn-line" onclick="closeForm()">Cancel</button>
+  <button class="btn btn-red" onclick="addBulkParts()">Import Participants</button></div></div>`;
+  document.getElementById('bulk-parts').focus();
+}
+function addBulkParts(){
+  const raw=document.getElementById('bulk-parts')?.value?.trim();if(!raw)return;
+  const d=ld(),existingIds=new Set(d.participants.map(p=>(p.pid||'').trim().toLowerCase()).filter(Boolean));
+  let nextId=d.participants.reduce((m,p)=>Math.max(m,p.id),0)+1,added=0,skipped=0;
+  raw.split(/\r?\n/).forEach((line,row)=>{
+    if(!line.trim())return;
+    const sep=line.includes('\t')?'\t':line.includes('|')?'|':',';
+    const cols=line.split(sep).map(v=>v.trim());
+    if(row===0&&/^(participant\s*)?id$/i.test(cols[0]))return;
+    const pid=cols.length===1?'':cols[0],name=capName(cols.length===1?cols[0]:cols[1]),station=cols[2]||'',coach=cols[3]||'';
+    if(!name||(pid&&existingIds.has(pid.toLowerCase()))){skipped++;return;}
+    d.participants.push({id:nextId++,name,pid,station,coach,photo:'',scores:blankWeeks(),kpis:blankKpis()});
+    if(pid)existingIds.add(pid.toLowerCase());
+    if(station&&!d.stations.includes(station))d.stations.push(station);
+    added++;
+  });
+  if(!added){document.getElementById('bulk-msg').textContent='Nothing imported. Check the format or duplicate participant IDs.';return;}
+  sv(d);closeForm();toast(`${added} participant${added===1?'':'s'} imported${skipped?` · ${skipped} skipped`:''}`);renderAll();renderPeople();
+}
+function closeForm(){document.getElementById('form-wrap').innerHTML=''}
+async function saveOnline(){
+  try{await pushCloudData(ld());toast('All data saved online')}
+  catch(e){toast('Online save failed');alert('Online save failed: '+e.message)}
+}
+function saveBackup(){
+  const d=ld(),stamp=new Date().toISOString().slice(0,10);
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`site-heroes-backup-${stamp}.json`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup saved');
+}
+function saveP(id){
+  const d=ld(),p=d.participants.find(x=>x.id===id);if(!p)return;
+  p.name=capName(document.getElementById('e-n-'+id)?.value)||p.name;
+  p.pid=document.getElementById('e-i-'+id)?.value?.trim()||'';
+  p.station=document.getElementById('e-s-'+id)?.value||'';
+  p.coach=document.getElementById('e-c-'+id)?.value?.trim()||'';
+  sv(d);toast('Saved');renderAll();renderPeople();
+}
+function delPart(id){
+  if(!confirm('Remove this participant?'))return;
+  const d=ld();d.participants=d.participants.filter(p=>p.id!==id);
+  sv(d);renderAll();renderPeople();
+}
+function upload(id){
+  let inp=document.getElementById('fi-'+id);
+  if(!inp){inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.id='fi-'+id;
+    inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+      r.onload=ev=>{const d=ld(),p=d.participants.find(x=>x.id===id);
+        if(p){p.photo=ev.target.result;sv(d);renderAll();renderPeople()}};
+      r.readAsDataURL(f)};
+    document.getElementById('fpool').appendChild(inp);}
+  inp.click();
+}
+function rmPhoto(id){const d=ld(),p=d.participants.find(x=>x.id===id);if(p){p.photo='';sv(d);renderAll();renderPeople()}}
+
+function toast(m){const t=document.getElementById('toast');t.textContent='✓ '+m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function nav(v){
+  ['rankings','progress','my','admin'].forEach(n=>{
+    document.getElementById('v-'+n).classList.toggle('on',n===v);
+    document.getElementById('nb-'+n).classList.toggle('active',n===v);});
+  if(v==='my')document.getElementById('search-inp')?.focus();
+}
+renderAll();
+initCloud();
+</script>
+</body>
+</html>
