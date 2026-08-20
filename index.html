@@ -241,8 +241,8 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
       <div class="editor-bar"><span>Signed in: <b id="editor-email">—</b></span><button class="btn-sm danger" onclick="logoutEditor()">Log out</button></div>
       <div class="adm-tabs">
         <button class="adm-tab on" onclick="admTab('scores')" id="at-scores">📊 Engagement</button>
-        <button class="adm-tab" onclick="admTab('kpi')" id="at-kpi">🎯 KPI</button>
-        <button class="adm-tab" onclick="admTab('gem')" id="at-gem">💎 Work GAM</button>
+        <button class="adm-tab" onclick="admTab('kpi')" id="at-kpi">🎯 On Track</button>
+        <button class="adm-tab" onclick="admTab('gem')" id="at-gem">💎 WorkGAM</button>
         <button class="adm-tab" onclick="admTab('quiz')" id="at-quiz">🧠 Quiz</button>
         <button class="adm-tab" onclick="admTab('total')" id="at-total">💯 Total Marks</button>
         <button class="adm-tab" onclick="admTab('people')" id="at-people">👥 People</button>
@@ -267,36 +267,35 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
         <button class="btn btn-red" onclick="saveGrid()">Save All Scores</button>
       </div>
 
-      <!-- KPI GRID -->
+      <!-- ON TRACK GRID -->
       <div id="p-kpi" class="hidden">
-        <div class="sec-title">Monthly KPI Achievement</div>
+        <div class="sec-title">Monthly On Track Achievement</div>
         <div class="toolbar">
           <input type="text" id="kpi-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchKpis()" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
           <button class="btn-sm" onclick="searchKpis()">Search</button>
           <button class="btn-sm" onclick="clearKpiSearch()">Clear</button>
         </div>
-        <div class="hint">Enter the monthly KPI, target quantity, and actual quantity achieved. The KPI percentage is calculated proportionally up to 30%.</div>
+        <div class="hint">Enter the monthly On Track target and actual quantity achieved. The percentage is calculated proportionally up to 30%.</div>
         <div class="legend">
-          <div class="lg">Actual ÷ Target × 30 <b>= KPI %</b></div>
+          <div class="lg">Actual ÷ Target × 30 <b>= On Track %</b></div>
           <div class="lg">Maximum contribution <b>30%</b></div>
-          <div class="lg">Progress started <b>= On Track</b></div>
           <div class="lg">Actual ≥ Target <b>= Achieved</b></div>
         </div>
         <div class="grid-wrap"><table class="grid" id="kpi-grid"></table></div>
         <div style="height:12px"></div>
-        <button class="btn btn-red" onclick="saveKpiGrid()">Save Monthly KPIs</button>
+        <button class="btn btn-red" onclick="saveKpiGrid()">Save Monthly On Track</button>
       </div>
 
-      <!-- WORK GAM -->
+      <!-- WORKGAM -->
       <div id="p-gem" class="hidden">
-        <div class="sec-title">Work GAM — 30%</div>
+        <div class="sec-title">WorkGAM — 30%</div>
         <div class="toolbar">
           <input type="text" id="gem-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchMark('gem')" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
           <button class="btn-sm" onclick="searchMark('gem')">Search</button><button class="btn-sm" onclick="clearMarkSearch('gem')">Clear</button>
         </div>
-        <div class="hint">Temporary method: enter the Work GAM mark directly from 0 to 30. The method can be adjusted later.</div>
+        <div class="hint">Temporary method: enter the WorkGAM mark directly from 0 to 30. The method can be adjusted later.</div>
         <div class="grid-wrap"><table class="grid" id="gem-grid"></table></div><div style="height:12px"></div>
-        <button class="btn btn-red" onclick="saveDirectMarks('gem')">Save Work GAM Marks</button>
+        <button class="btn btn-red" onclick="saveDirectMarks('gem')">Save WorkGAM Marks</button>
       </div>
 
       <!-- QUIZ -->
@@ -314,7 +313,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
       <!-- TOTAL MARKS -->
       <div id="p-total" class="hidden">
         <div class="sec-title">Total Marks — 100%</div>
-        <div class="hint">Engagement 20% + KPI 30% + Work GAM 30% + Quiz 20%.</div>
+        <div class="hint">Engagement 20% + On Track 30% + WorkGAM 30% + Quiz 20%.</div>
         <div class="legend"><div class="lg">Very Good <b>80–100%</b></div><div class="lg">Good <b>60–79.99%</b></div><div class="lg">Bad <b>Below 60%</b></div></div>
         <div class="toolbar"><button class="btn-sm" onclick="downloadTotalCsv()">⬇ Download Excel/CSV</button><button class="btn-sm" onclick="printTotalReport()">🖨 Print / Save PDF</button></div>
         <div class="grid-wrap"><table class="grid" id="total-grid"></table></div>
@@ -394,7 +393,11 @@ async function initCloud(){
   if(error)setCloudStatus('error','Connection error');
   else{if(data?.data)applyCloudData(data.data);setCloudStatus('saved','Live data');}
   cloud.channel('leaderboard-live').on('postgres_changes',{event:'*',schema:'public',table:'leaderboard_state',filter:'id=eq.1'},payload=>{
-    if(payload.new?.data){applyCloudData(payload.new.data);setCloudStatus('saved','Updated live');}
+    if(payload.new?.data){
+      const local=ld();
+      if(payload.new.data.updatedAt&&payload.new.data.updatedAt===local.updatedAt){setCloudStatus('saved','Saved online');return;}
+      applyCloudData(payload.new.data);setCloudStatus('saved','Updated live');
+    }
   }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setCloudStatus('error','Live sync error')});
   const {data:{session}}=await cloud.auth.getSession();
   if(session)openAdmin();
@@ -503,7 +506,7 @@ function admTab(t){
 }
 
 let autoSaveTimer=null;
-function scheduleAutoSave(){clearTimeout(autoSaveTimer);setCloudStatus('saving','Changes pending…');autoSaveTimer=setTimeout(()=>{autoSaveTimer=null;saveActiveMarksSilently()},650)}
+function scheduleAutoSave(){clearTimeout(autoSaveTimer);setCloudStatus('saving','Changes pending…');autoSaveTimer=setTimeout(()=>{autoSaveTimer=null;saveActiveMarksSilently()},1000)}
 function flushAutoSave(){if(!autoSaveTimer)return;clearTimeout(autoSaveTimer);autoSaveTimer=null;saveActiveMarksSilently()}
 
 function saveActiveMarksSilently(){
@@ -606,7 +609,6 @@ function monthlyKpiStatus(k){
   const target=Math.max(0,Number(k?.target)||0),actual=Math.max(0,Number(k?.actual)||0);
   if(!target)return{label:'Not Set',cls:'ns'};
   if(actual>=target)return{label:'Achieved',cls:'st'};
-  if(actual>0)return{label:'On Track',cls:'dv'};
   return{label:'Not Achieved',cls:'sr'};
 }
 function renderKpiGrid(){
@@ -621,11 +623,11 @@ function renderKpiGrid(){
   let h=`<thead><tr>
   <th class="id-col">ID</th>
   <th class="name-col">Participant Name</th>
-  <th style="min-width:260px">Monthly KPI</th>
+  <th style="min-width:260px">Monthly On Track</th>
   <th style="min-width:90px">Target</th>
   <th style="min-width:90px">Actual</th>
   <th style="min-width:110px">Achievement</th>
-  <th class="total" style="min-width:90px">KPI %<span class="maxv">/30%</span></th></tr></thead><tbody>`;
+  <th class="total" style="min-width:90px">On Track %<span class="maxv">/30%</span></th></tr></thead><tbody>`;
 
   groups.forEach(g=>{
     h+=`<tr class="station-row"><td colspan="7">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
@@ -635,8 +637,8 @@ function renderKpiGrid(){
       <td class="id-col">${esc(p.pid)||'—'}</td>
       <td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>
       <td class="kpi-name"><input type="text" id="k-title-${p.id}" value="${esc(k.title)}" placeholder="e.g. Sell 100 water bottles" oninput="scheduleAutoSave()"></td>
-      <td class="numcell"><input type="number" min="0" id="k-target-${p.id}" value="${k.target||''}" placeholder="100" oninput="kpiCalc(${p.id});scheduleAutoSave()"></td>
-      <td class="numcell"><input type="number" min="0" id="k-actual-${p.id}" value="${k.actual||''}" placeholder="0" oninput="kpiCalc(${p.id});scheduleAutoSave()"></td>
+      <td class="numcell"><input type="number" min="0" id="k-target-${p.id}" value="${k.target||''}" placeholder="100" oninput="kpiCalc(${p.id});scheduleAutoSave()" onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextOnTrack(${p.id},'target')}"></td>
+      <td class="numcell"><input type="number" min="0" id="k-actual-${p.id}" value="${k.actual||''}" placeholder="0" oninput="kpiCalc(${p.id});scheduleAutoSave()" onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextOnTrack(${p.id},'actual')}"></td>
       <td id="k-status-${p.id}"><span class="pill ${status.cls}">${status.label}</span></td>
       <td class="total" id="k-percent-${p.id}">${fmtPct(monthlyKpiPercent(k))}%</td></tr>`;
     });
@@ -657,18 +659,23 @@ function kpiCalc(id){
   document.getElementById('k-percent-'+id).textContent=fmtPct(monthlyKpiPercent(k))+'%';
   document.getElementById('k-status-'+id).innerHTML=`<span class="pill ${status.cls}">${status.label}</span>`;
 }
+function focusNextOnTrack(id,field){
+  if(field==='target'){document.getElementById('k-actual-'+id)?.focus();return;}
+  const targets=[...document.querySelectorAll('#kpi-grid input[id^="k-target-"]')],current=document.getElementById('k-target-'+id),index=targets.indexOf(current);
+  if(index>=0&&targets[index+1])targets[index+1].focus();
+}
 function saveKpiGrid(){
   clearTimeout(autoSaveTimer);autoSaveTimer=null;
   const d=ld();
   d.participants.forEach(p=>{if(document.getElementById('k-title-'+p.id))p.monthlyKpi=readMonthlyKpi(p.id)});
-  sv(d);toast('Monthly KPIs saved');renderAll();renderKpiGrid();
+  sv(d);toast('Monthly On Track saved');renderAll();renderKpiGrid();
 }
 function searchKpis(){kpiQuery=document.getElementById('kpi-search')?.value?.trim()||'';renderKpiGrid();document.getElementById('kpi-search').value=kpiQuery}
 function clearKpiSearch(){kpiQuery='';renderKpiGrid();document.getElementById('kpi-search').value=''}
 
-/* ----- WORK GAM, QUIZ & TOTAL ----- */
+/* ----- WORKGAM, QUIZ & TOTAL ----- */
 const markQueries={gem:'',quiz:''};
-function markConfig(type){return type==='gem'?{field:'workGemMark',label:'Work GAM',max:30}:{field:'quizMark',label:'Quiz',max:20}}
+function markConfig(type){return type==='gem'?{field:'workGemMark',label:'WorkGAM',max:30}:{field:'quizMark',label:'Quiz',max:20}}
 function clampMark(value,max){return Math.max(0,Math.min(max,parseFloat(value)||0))}
 
 function renderDirectMarks(type){
@@ -715,7 +722,7 @@ function renderTotalMarks(){
   if(!unlocked)return;
   const d=ld(),groups=groupByStation(d.participants),grid=document.getElementById('total-grid');
   if(!d.participants.length){grid.innerHTML='<tr><td class="empty">Add participants in the People tab first.</td></tr>';return;}
-  let h='<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>Engagement<span class="maxv">/20%</span></th><th>KPI<span class="maxv">/30%</span></th><th>Work GAM<span class="maxv">/30%</span></th><th>Quiz<span class="maxv">/20%</span></th><th class="total">Total Marks<span class="maxv">/100%</span></th><th>Result</th></tr></thead><tbody>';
+  let h='<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>Engagement<span class="maxv">/20%</span></th><th>On Track<span class="maxv">/30%</span></th><th>WorkGAM<span class="maxv">/30%</span></th><th>Quiz<span class="maxv">/20%</span></th><th class="total">Total Marks<span class="maxv">/100%</span></th><th>Result</th></tr></thead><tbody>';
   groups.forEach(g=>{
     h+=`<tr class="station-row"><td colspan="8">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
     g.people.forEach(p=>{
@@ -730,7 +737,7 @@ function totalReportRows(){
 }
 function csvCell(value){let s=String(value??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
 function downloadTotalCsv(){
-  const rows=totalReportRows(),header=['Participant ID','Participant Name','Station','Engagement /20%','KPI /30%','Work GAM /30%','Quiz /20%','Total /100%','Result'];
+  const rows=totalReportRows(),header=['Participant ID','Participant Name','Station','Engagement /20%','On Track /30%','WorkGAM /30%','Quiz /20%','Total /100%','Result'];
   const csv=[header,...rows.map(r=>[r.pid,r.name,r.station,fmtPct(r.daily),fmtPct(r.kpi),fmtPct(r.gem),fmtPct(r.quiz),fmtPct(r.total),r.result])].map(row=>row.map(csvCell).join(',')).join('\r\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=`site-heroes-total-marks-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Excel/CSV report downloaded');
@@ -738,7 +745,7 @@ function downloadTotalCsv(){
 function printTotalReport(){
   const rows=totalReportRows(),win=window.open('','_blank');if(!win){alert('Please allow pop-ups to print the report.');return}
   const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.pid)}</td><td>${esc(r.name)}</td><td>${esc(r.station)}</td><td>${fmtPct(r.daily)}%</td><td>${fmtPct(r.kpi)}%</td><td>${fmtPct(r.gem)}%</td><td>${fmtPct(r.quiz)}%</td><td><b>${fmtPct(r.total)}%</b></td><td>${r.result}</td></tr>`).join('');
-  win.document.write(`<!doctype html><html><head><title>Site Heroes Total Marks</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin-bottom:4px}p{font-size:12px;color:#666}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:center}th{background:#eee}td:nth-child(3),td:nth-child(4){text-align:left}@media print{body{margin:10mm}}</style></head><body><h1>Shell Site Heroes — Total Marks</h1><p>Engagement 20% + KPI 30% + Work GAM 30% + Quiz 20% = 100%</p><table><thead><tr><th>#</th><th>ID</th><th>Participant Name</th><th>Station</th><th>Engagement</th><th>KPI</th><th>Work GAM</th><th>Quiz</th><th>Total</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></body></html>`);
+  win.document.write(`<!doctype html><html><head><title>Site Heroes Total Marks</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin-bottom:4px}p{font-size:12px;color:#666}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px}th,td{border:1px solid #ccc;padding:7px;text-align:center}th{background:#eee}td:nth-child(3),td:nth-child(4){text-align:left}@media print{body{margin:10mm}}</style></head><body><h1>Shell Site Heroes — Total Marks</h1><p>Engagement 20% + On Track 30% + WorkGAM 30% + Quiz 20% = 100%</p><table><thead><tr><th>#</th><th>ID</th><th>Participant Name</th><th>Station</th><th>Engagement</th><th>On Track</th><th>WorkGAM</th><th>Quiz</th><th>Total</th><th>Result</th></tr></thead><tbody>${body}</tbody></table></body></html>`);
   win.document.close();setTimeout(()=>{win.focus();win.print()},300);
 }
 
