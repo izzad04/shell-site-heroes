@@ -293,7 +293,7 @@ td.kpi-name input:focus{outline:none;border-color:var(--red)}
           <input type="text" id="gem-search" placeholder="Search ID, participant, or station" onkeydown="if(event.key==='Enter')searchMark('gem')" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid #C9CFD8;border-radius:8px;font-family:inherit">
           <button class="btn-sm" onclick="searchMark('gem')">Search</button><button class="btn-sm" onclick="clearMarkSearch('gem')">Clear</button>
         </div>
-        <div class="hint">Temporary method: enter the WorkJam mark directly from 0 to 30. The method can be adjusted later.</div>
+        <div class="hint">Tick the checkbox when WorkJam is completed. Unticked = 0%; ticked = full 30%.</div>
         <div class="grid-wrap"><table class="grid" id="gem-grid"></table></div><div style="height:12px"></div>
         <button class="btn btn-red" onclick="saveDirectMarks('gem')">Save WorkJam Marks</button>
       </div>
@@ -356,7 +356,7 @@ function blankKpis(){return Array.from({length:6},blankKpi)}
 function ld(){
   try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);
     d.stations=d.stations||[];d.participants=d.participants||[];
-    d.participants.forEach(p=>{p.scores=p.scores||blankWeeks();p.kpis=p.kpis||blankKpis();p.monthlyKpi=p.monthlyKpi||{title:'',target:0,actual:0};p.workGemMark=Math.max(0,Math.min(30,Number(p.workGemMark)||0));p.quizMark=Math.max(0,Math.min(20,Number(p.quizMark)||0))});
+    d.participants.forEach(p=>{p.scores=p.scores||blankWeeks();p.kpis=p.kpis||blankKpis();p.monthlyKpi=p.monthlyKpi||{title:'',target:0,actual:0};p.workGemMark=Number(p.workGemMark)>0?30:0;p.quizMark=Math.max(0,Math.min(20,Number(p.quizMark)||0))});
     return d}}catch(e){}
   return{week:1,stations:[],participants:[],updatedAt:null};
 }
@@ -523,7 +523,7 @@ function saveActiveMarksSilently(){
   });
   if(aTab==='gem'||aTab==='quiz'){
     const cfg=markConfig(aTab);
-    d.participants.forEach(p=>{const input=document.getElementById(`${aTab}-mark-${p.id}`);if(input){p[cfg.field]=clampMark(input.value,cfg.max);changed=true}});
+    d.participants.forEach(p=>{const input=document.getElementById(`${aTab}-mark-${p.id}`);if(input){p[cfg.field]=readDirectMark(aTab,input,cfg);changed=true}});
   }
   if(changed)sv(d);
 }
@@ -677,6 +677,7 @@ function clearKpiSearch(){kpiQuery='';renderKpiGrid();document.getElementById('k
 const markQueries={gem:'',quiz:''};
 function markConfig(type){return type==='gem'?{field:'workGemMark',label:'WorkJam',max:30}:{field:'quizMark',label:'Quiz',max:20}}
 function clampMark(value,max){return Math.max(0,Math.min(max,parseFloat(value)||0))}
+function readDirectMark(type,input,cfg=markConfig(type)){return type==='gem'?(input?.checked?30:0):clampMark(input?.value,cfg.max)}
 
 function renderDirectMarks(type){
   if(!unlocked)return;
@@ -685,28 +686,28 @@ function renderDirectMarks(type){
   const grid=document.getElementById(type+'-grid');
   if(!people.length){grid.innerHTML=`<tr><td class="empty">${q?'No matching participants.':'Add participants in the People tab first.'}</td></tr>`;return;}
   const groups=groupByStation(people);
-  let h=`<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>${cfg.label} Mark<span class="maxv">/${cfg.max}</span></th><th class="total">Contribution<span class="maxv">/${cfg.max}%</span></th></tr></thead><tbody>`;
+  let h=`<thead><tr><th class="id-col">ID</th><th class="name-col">Participant Name</th><th>${type==='gem'?'Completed':cfg.label+' Mark'}${type==='gem'?'':`<span class="maxv">/${cfg.max}</span>`}</th><th class="total">Contribution<span class="maxv">/${cfg.max}%</span></th></tr></thead><tbody>`;
   groups.forEach(g=>{
     h+=`<tr class="station-row"><td colspan="4">${esc(g.station)} — ${g.people.length} participant${g.people.length===1?'':'s'}</td></tr>`;
     g.people.forEach(p=>{
       const value=clampMark(p[cfg.field],cfg.max);
       h+=`<tr class="grid-row"><td class="id-col">${esc(p.pid)||'—'}</td><td class="name-col"><div class="nm">${esc(capName(p.name))}</div></td>
-      <td class="numcell"><input type="number" min="0" max="${cfg.max}" step="0.01" id="${type}-mark-${p.id}" value="${value||''}" placeholder="0" oninput="directMarkCalc('${type}',${p.id})"></td>
+      ${type==='gem'?`<td class="tick"><label><input type="checkbox" id="${type}-mark-${p.id}" ${value>0?'checked':''} onchange="directMarkCalc('${type}',${p.id})"></label></td>`:`<td class="numcell"><input type="number" min="0" max="${cfg.max}" step="0.01" id="${type}-mark-${p.id}" value="${value||''}" placeholder="0" oninput="directMarkCalc('${type}',${p.id})"></td>`}
       <td class="total" id="${type}-percent-${p.id}">${fmtPct(value)}%</td></tr>`;
     });
   });
   grid.innerHTML=h+'</tbody>';
 }
 function directMarkCalc(type,id){
-  const cfg=markConfig(type),input=document.getElementById(`${type}-mark-${id}`),value=clampMark(input?.value,cfg.max);
-  if(input&&input.value!==''&&Number(input.value)!==value)input.value=value;
+  const cfg=markConfig(type),input=document.getElementById(`${type}-mark-${id}`),value=readDirectMark(type,input,cfg);
+  if(type!=='gem'&&input&&input.value!==''&&Number(input.value)!==value)input.value=value;
   document.getElementById(`${type}-percent-${id}`).textContent=fmtPct(value)+'%';
   scheduleAutoSave();
 }
 function saveDirectMarks(type){
   clearTimeout(autoSaveTimer);autoSaveTimer=null;
   const d=ld(),cfg=markConfig(type);
-  d.participants.forEach(p=>{const input=document.getElementById(`${type}-mark-${p.id}`);if(input)p[cfg.field]=clampMark(input.value,cfg.max)});
+  d.participants.forEach(p=>{const input=document.getElementById(`${type}-mark-${p.id}`);if(input)p[cfg.field]=readDirectMark(type,input,cfg)});
   sv(d);toast(`${cfg.label} marks saved`);renderAll();renderDirectMarks(type);
 }
 function searchMark(type){markQueries[type]=document.getElementById(type+'-search')?.value?.trim()||'';renderDirectMarks(type);document.getElementById(type+'-search').value=markQueries[type]}
